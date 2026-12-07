@@ -1,0 +1,16 @@
+{
+  "name": "Shape the Pose",
+  "short_name": "Shape the Pose",
+  "description": "A three-minute daily practice: breathe, shape a yoga pose, say one small thank-you.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#191d33",
+  "theme_color": "#191d33",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
