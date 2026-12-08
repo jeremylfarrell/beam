@@ -126,6 +126,19 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 .pv[aria-pressed=true]{border-color:var(--gold);background:rgba(255,213,138,.07)}
 @media(max-width:600px){header{padding-top:max(8px,env(safe-area-inset-top))}.card h2{font-size:22px}.card{padding:18px 16px 14px}.mantra{bottom:44px}.chips{margin-left:0;width:100%}.guide{top:6px;padding:10px 12px}.meter{top:42%}.say{font-size:14px}#breath{width:72px;height:72px}}
 @media(prefers-reduced-motion:reduce){#breath,.guide,.meter,.phase,.pat,.say{transition:none}.card,.card.out{animation-duration:.01s}}
+#fl{position:fixed;inset:0;z-index:50;background:#191d33;overflow:hidden;touch-action:none}
+#flin{position:absolute;left:0;top:0;transform-origin:0 0}
+#flcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.fltop{position:absolute;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));top:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}
+.flg{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px;max-width:min(430px,60%)}
+.flg b{font:600 16px Lexend,sans-serif}.flg .skt{color:var(--soft);font-size:14px}
+.flg p{margin:3px 0 0;font-size:14px;line-height:1.35;min-height:2.7em}
+.flr{text-align:right;font-size:13px;color:var(--soft)}.flr strong{display:block;font:600 18px Lexend,sans-serif;color:var(--ink);margin-top:4px}.flr button{pointer-events:auto;padding-top:0}
+.flbr{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);text-align:center;pointer-events:none;white-space:nowrap}
+.flbr strong{font:600 16px Lexend,sans-serif;margin-right:10px}.flbr span{color:var(--soft);font-size:14px}
+#flup{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:12px;animation:soft 1s ease both}
+#flturn{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;pointer-events:none;transition:opacity .8s;white-space:nowrap}
+#flturn[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -165,7 +178,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
     <div class="test">
       <label for="flex">Practice so far <input id="flex" type="range" min="0" max="1" step="0.01"> <span id="flexv"></span></label>
       <label><input type="checkbox" id="pct"> Show closeness as a number</label>
-      <span id="openv"></span> <span id="focusv"></span>
+      <button class="ghostbtn" id="floortest">Floor test: Child's pose</button> <span id="openv"></span> <span id="focusv"></span>
     </div>
   </details>
 </footer>
@@ -550,6 +563,185 @@ $('next').addEventListener('click',sit);$('daily').addEventListener('click',()=>
 $('skip').addEventListener('click',skipIn);$('tipok').addEventListener('click',()=>{S.tut=true;save()});$('pct').addEventListener('change',e=>{S.pct=e.target.checked});
 chips();S.cur=cp(SEAT);S.goal=cp(SEAT);if(matchMedia('(prefers-reduced-motion: reduce)').matches){S.doorA=0;go('welcome')}else go('enter');requestAnimationFrame(frame);
 try{if('serviceWorker'in navigator&&window.top===window&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+<script>
+// Floor test: Child's pose (Balasana), seen from the side, on a mat that runs across the screen.
+// Self-contained so it cannot disturb the daily practice. Opened from Testing controls.
+// The phone is meant to be on its side. If the screen stays upright (rotation lock, or the installed
+// app being fixed to portrait), the whole scene is drawn turned a quarter so it still fills the screen.
+{
+const D=Math.PI/180,$=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dir=a=>[Math.cos(a),Math.sin(a)],add=(p,v,k)=>[p[0]+v[0]*k,p[1]+v[1]*k],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const ang=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
+// Angles for the torso and head are kept in one unbroken range: -90° is straight up, -180° is forward
+// (the figure faces left), and below -180° tips toward the floor.
+const norm=a=>{while(a>Math.PI/2)a-=2*Math.PI;while(a<=-1.5*Math.PI)a+=2*Math.PI;return a};
+let el,cv,ctx,raf=0,rot=false,LW=0,LH=0,G=null,F=null;
+const LINES={
+ pre:'A common start: hips hovering above the heels, head held up, hands resting on the thighs.',
+ cue:'Kneel, then let your hips sink back toward your heels and your forehead rest on the mat. Arms long in front of you.',
+ hip:'Drag the ring at your hips back toward your heels.',
+ head:'Let your head come down until your forehead rests on the mat.',
+ hand:'Reach your arms long in front of you, palms on the mat.',
+ edge:'Your hips will settle closer to your heels with each breath out.',
+ near:'Nearly there. Let each breath out soften you a little further.',
+ rest:'Rest here. Breathe into the back of your body and feel it rise.'};
+
+function open(){
+ if(el)return;
+ el=document.createElement('div');el.id='fl';el.setAttribute('role','dialog');el.setAttribute('aria-label',"Floor test: Child's pose");
+ el.innerHTML='<div id="flin"><canvas id="flcv" aria-label="Figure kneeling on a mat, to shape into Child\'s pose"></canvas>'+
+  '<div class="fltop"><div class="flg"><b>Child\'s pose</b> <span class="skt">Balasana</span><p id="flsay"></p></div>'+
+  '<div class="flr"><button class="link" id="flx">Leave the test</button><strong id="flw">Finding it</strong></div></div>'+
+  '<div class="flbr"><strong id="flph">Breathe in</strong><span id="flsy">Breathe in with the light</span></div>'+
+  '<button class="primary" id="flup" hidden>Come back up</button></div>'+
+  '<div id="flturn">Turn your phone on its side</div>';
+ document.body.appendChild(el);cv=$('flcv');ctx=cv.getContext('2d');
+ $('flx').onclick=close;$('flup').onclick=close;
+ F={f:0.32,fG:0.32,th:-112*D,hdG:null,hdLock:null,haG:null,maxF:0.84,t:0,phase:0,pt:0,drag:null,warm:0,s:0,good:0,done:false,say:'pre',sayT:0,outs:0,lv:0};
+ lay();
+ // Start: the mistake. Hips lifted, head up, hands resting on the thighs.
+ const p=solve(true);F.hdG=add(p.S,dir(-100*D),0.5*G.u);F.haG=add(p.H,[p.K[0]-p.H[0],p.K[1]-p.H[1]],0.8);F.haG[1]-=0.14*G.u;
+ target();
+ cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',move);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ addEventListener('resize',relay);
+ setTimeout(()=>{const t=$('flturn');if(t)t.style.opacity=0},4000);
+ let last=performance.now();const loop=now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;step(dt);draw(now/1000);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+}
+function close(){cancelAnimationFrame(raf);removeEventListener('resize',relay);if(el)el.remove();el=null}
+function relay(){if(!el)return;const keep={f:F.f};lay();target();F.f=keep.f;F.lastH=null}
+
+function lay(){
+ const w=innerWidth,h=innerHeight;rot=h>w;LW=rot?h:w;LH=rot?w:h;
+ const box=$('flin');box.style.width=LW+'px';box.style.height=LH+'px';
+ box.style.transform=rot?'translateX('+w+'px) rotate(90deg)':'none';
+ $('flturn').hidden=!rot;
+ const d=devicePixelRatio||1;cv.width=LW*d;cv.height=LH*d;ctx.setTransform(d,0,0,d,0,0);
+ const u=Math.min(120,LW/5.4,(LH-100)/3.4),fy=LH-Math.max(44,LH*0.12);
+ const old=G;G={u,fy,ax:LW/2+0.95*u};
+ // Goals scale with the screen, so a turn of the phone keeps the pose.
+ if(old&&F.hdG){const m=p=>[(p[0]-old.ax)/old.u*u+G.ax,(p[1]-old.fy)/old.u*u+G.fy];F.hdG=m(F.hdG);F.haG=m(F.haG)}
+}
+// Fixed points: knees and shins on the mat, tops of the feet flat behind.
+function legs(){const u=G.u,A=[G.ax,G.fy-0.09*u],K=[G.ax-u,G.fy-0.11*u],toe=[G.ax+0.5*u,G.fy-0.05*u];
+ const p0=-90*D,p1=ang(K,[G.ax+0.02*u,G.fy-0.36*u]);return{A,K,toe,p0,p1}}
+const hipAt=(L,f)=>add(L.K,dir(L.p0+f*(L.p1-L.p0)),G.u);
+
+function solve(init){const u=G.u,L=legs(),H=hipAt(L,F.f);
+ // The torso cannot sink through the thighs: keep it above the line from hip to knee.
+ const thigh=norm(ang(H,L.K)),thMin=Math.max(-208*D,thigh+16*D);
+ let th=init?F.th:norm(ang(H,F.hdG));if(!init){th=clamp(th,thMin,-72*D);F.th=th}
+ let S=add(H,dir(F.th),1.15*u);
+ for(let i=0;i<40&&S[1]>G.fy-0.24*u;i++){F.th+=1*D;S=add(H,dir(F.th),1.15*u)}
+ // The head aims for its ring, from straight on to a tucked chin, and rests on the mat at most.
+ const nb=add(S,dir(F.th),0.06*u);let ps=init?F.th-10*D:norm(ang(nb,F.hdG));ps=clamp(ps,F.th-65*D,F.th+30*D);
+ let hd=add(nb,dir(ps),0.4*u);for(let i=0;i<60&&hd[1]>G.fy-0.2*u;i++){ps+=1*D;hd=add(nb,dir(ps),0.4*u)}
+ // Arms: two bones from the shoulder toward the hand's goal; the elbow bends up and back.
+ const U=0.62*u,Fa=0.58*u,sh=add(S,dir(F.th),-0.05*u);let hg=F.haG||add(H,[0,0],1);
+ let dv=[hg[0]-sh[0],hg[1]-sh[1]],dd=Math.hypot(dv[0],dv[1])||1;const reach=(U+Fa)*0.985;
+ if(dd>reach&&hg[1]>=G.fy-0.07*u&&Math.abs(hg[1]-sh[1])<reach){hg=[sh[0]+Math.sign(dv[0])*Math.sqrt(reach*reach-(hg[1]-sh[1])**2),hg[1]];dv=[hg[0]-sh[0],hg[1]-sh[1]];dd=reach*0.9999}
+ else if(dd>reach){hg=add(sh,dv,reach/dd);dv=[hg[0]-sh[0],hg[1]-sh[1]];dd=reach}
+ const a=Math.acos(clamp((U*U+dd*dd-Fa*Fa)/(2*U*dd),-1,1)),base=Math.atan2(dv[1],dv[0]);
+ const e1=add(sh,dir(base+a),U),e2=add(sh,dir(base-a),U),pick=e=>(e[0]-sh[0])-(e[1]-sh[1]);
+ const E=pick(e1)>=pick(e2)?e1:e2;
+ return{A:L.A,K:L.K,toe:L.toe,H,S,sh,nb,hd,ps,E,ha:hg}}
+
+// The finished shape: hips on the heels (as far as the hips allow today), forehead on the mat, arms long.
+function target(){const u=G.u,keep={f:F.f,th:F.th,hdG:F.hdG,haG:F.haG};
+ F.f=0.97;F.hdG=[G.ax-2.3*u,G.fy+0.5*u];F.haG=null;let p=solve(false);const dy=G.fy-0.06*u-p.sh[1],rc=1.2*u*0.97;
+ F.haG=[p.sh[0]-Math.sqrt(Math.max(0,rc*rc-dy*dy)),G.fy-0.06*u];p=solve(false);
+ F.T={f:0.97,th:F.th,hd:p.hd,ha:p.ha,pose:p};
+ Object.assign(F,keep)}
+
+function step(dt){
+ const u=G.u;F.t+=dt;
+ // Calm breathing: in for 4, out for 6.
+ const ph=[4,6];F.pt+=dt;if(F.pt>=ph[F.phase]){F.pt=0;F.phase=1-F.phase;
+  if(F.phase===0){F.outs++;F.maxF=Math.min(1,F.maxF+0.03)}}
+ const x=F.pt/ph[F.phase];F.lv=F.phase===0?0.5-0.5*Math.cos(Math.PI*x):0.5+0.5*Math.cos(Math.PI*x);
+ // Hips ease toward where they were placed, never past today's edge. On the breath out they settle.
+ const goal=Math.min(F.fG,F.maxF);F.f+=(goal-F.f)*Math.min(1,dt*(F.drag?12:F.phase===1?2.2:3));
+ // Planted hands stay on the mat.
+ if(F.haG&&!F.drag&&F.haG[1]>G.fy-0.2*u)F.haG[1]=G.fy-0.06*u;
+ // A hand resting on the body (not on the mat) travels with the hips.
+ if(F.haG&&F.lastH&&!(F.drag&&F.drag.k==='hand')&&F.haG[1]<G.fy-0.2*u){const H=hipAt(legs(),F.f);F.haG=[F.haG[0]+H[0]-F.lastH[0],F.haG[1]+H[1]-F.lastH[1]]}
+ const p=F.p=solve(false),T=F.T;F.lastH=p.H;
+ // How close: hips, torso angle, head and hands. Shown as words, and as a warming outline.
+ const dF=(T.f-F.f)/0.55,dT=(F.th-T.th)/(38*D),dH=dist(p.hd,T.hd)/(1.1*u),dA=dist(p.ha,T.ha)/(1.4*u);
+ F.s=Math.exp(-1.2*(dF*dF+dT*dT+dH*dH+0.6*dA*dA));
+ const s=F.s;F.warm+=(clamp((s-0.45)/(0.82-0.45),0,1)-F.warm)*0.08;
+ $('flw').textContent=s>=0.82?'In the pose':s>=0.45?'Getting close':'Finding it';
+ if(s>=0.82)F.good+=dt;else F.good=Math.max(0,F.good-dt*0.5);
+ if(!F.done&&F.good>8){F.done=true;$('flup').hidden=false}
+ // What the guide says: the mistake first, then the cue, then whatever is furthest off.
+ let say=F.say;if(F.done)say='rest';else if(F.t<5)say='pre';else if(F.t<11)say='cue';
+ else if(s>=0.82)say='near';else if(F.fG>F.maxF+0.04&&F.drag&&F.drag.k==='hip')say='edge';
+ else{const w=[[Math.abs(dF)*1.3,'hip'],[Math.hypot(dT,dH),'head'],[dA*0.8,'hand']].sort((a,b)=>b[0]-a[0]);say=w[0][1]}
+ if(say!==F.say&&F.t-F.sayT>2.5){F.say=say;F.sayT=F.t}
+ const sy=$('flsay');if(sy.textContent!==LINES[F.say])sy.textContent=LINES[F.say];
+ $('flph').textContent=F.phase?'Breathe out':'Breathe in';
+ $('flsy').textContent=F.done?'Breathe into your back':F.phase?'Let your hips sink back':'Breathe in with the light';
+}
+
+function local(e){return rot?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY]}
+function down(e){const q=local(e),p=F.p,u=G.u,rings=[['hip',p.H],['head',p.hd],['hand',p.ha]];
+ let best=null,bd=Math.max(34,0.5*u);rings.forEach(r=>{const d=dist(q,r[1])+(r[0]==='hand'?8:0);if(d<bd){bd=d;best=r}});
+ if(!best)return;F.drag={k:best[0],dx:best[1][0]-q[0],dy:best[1][1]-q[1]};cv.setPointerCapture(e.pointerId);e.preventDefault()}
+function move(e){if(!F.drag)return;const q=local(e),u=G.u,pt=[q[0]+F.drag.dx,q[1]+F.drag.dy],k=F.drag.k;
+ if(k==='hip'){const L=legs(),a=ang(L.K,pt);F.fG=clamp((a-L.p0)/(L.p1-L.p0),0,1.05)}
+ else if(k==='head'){F.hdG=[pt[0],Math.min(pt[1],G.fy+0.6*u)]}
+ else{F.haG=[pt[0],Math.min(pt[1],G.fy-0.06*u)];if(F.haG[1]>G.fy-0.2*u)F.haG[1]=G.fy-0.06*u}}
+function up(){if(F.drag&&F.drag.k==='hip')F.fG=Math.min(F.fG,1);F.drag=null}
+
+// Drawing
+const EDGE='rgba(104,92,150,.8)';
+function limb(pt,A,B,r0,rm,r1){const u=G.u,dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,N=10,l=[],r=[];
+ for(let i=0;i<=N;i++){const t=i/N,rad=((1-t)*(1-t)*r0+2*t*(1-t)*rm+t*t*r1)*u,x=A[0]+dx*t,y=A[1]+dy*t;l.push([x+nx*rad,y+ny*rad]);r.push([x-nx*rad,y-ny*rad])}
+ pt.moveTo(r[0][0],r[0][1]);r.forEach(p=>pt.lineTo(p[0],p[1]));l.reverse().forEach(p=>pt.lineTo(p[0],p[1]));pt.closePath();
+ pt.moveTo(A[0]+r0*u,A[1]);pt.arc(A[0],A[1],r0*u,0,7);pt.moveTo(B[0]+r1*u,B[1]);pt.arc(B[0],B[1],r1*u,0,7)}
+// The spine is a soft curve, not a stick: it rounds as the body folds, and swells a little on the breath in.
+function spine(p){const u=G.u,d=dir(F.th),n=[-d[1],d[0]],fold=clamp((-F.th-90*D)/(100*D),0,1),bow=(0.05+0.16*fold+0.035*F.lv)*u;
+ const m=[(p.H[0]+p.S[0])/2+n[0]*bow,(p.H[1]+p.S[1])/2+n[1]*bow];return{c:m,n}}
+function torso(pt,p){const u=G.u,{c}=spine(p),N=16,l=[],r=[],R=[[0,0.23],[0.4,0.17],[0.75,0.2],[1,0.16]];
+ const rad=t=>{for(let i=1;i<R.length;i++)if(t<=R[i][0]){const k=(t-R[i-1][0])/(R[i][0]-R[i-1][0]);return R[i-1][1]+(R[i][1]-R[i-1][1])*k}return 0.16};
+ const B=t=>[(1-t)*(1-t)*p.H[0]+2*t*(1-t)*c[0]+t*t*p.S[0],(1-t)*(1-t)*p.H[1]+2*t*(1-t)*c[1]+t*t*p.S[1]];
+ for(let i=0;i<=N;i++){const t=i/N,a=B(Math.max(0,t-0.01)),b=B(Math.min(1,t+0.01)),dx=b[0]-a[0],dy=b[1]-a[1],dd=Math.hypot(dx,dy)||1,x=B(t),rr=rad(t)*u*(t>0.5?1+0.04*F.lv:1);
+  l.push([x[0]-dy/dd*rr,x[1]+dx/dd*rr]);r.push([x[0]+dy/dd*rr,x[1]-dx/dd*rr])}
+ pt.moveTo(r[0][0],r[0][1]);r.forEach(q=>pt.lineTo(q[0],q[1]));l.reverse().forEach(q=>pt.lineTo(q[0],q[1]));pt.closePath();
+ pt.moveTo(p.H[0]+0.25*u,p.H[1]);pt.ellipse(p.H[0],p.H[1],0.25*u,0.22*u,F.th,0,7);
+ pt.moveTo(p.S[0]+0.16*u,p.S[1]);pt.arc(p.S[0],p.S[1],0.16*u,0,7)}
+function figure(p,lv){const u=G.u,far=new Path2D(),near=new Path2D(),o=[0.07*u,-0.05*u],off=q=>[q[0]+o[0],q[1]+o[1]];
+ // The far arm and leg sit just behind the near ones.
+ limb(far,off(p.H),off(p.K),0.15,0.14,0.09);limb(far,off(p.K),off(p.A),0.09,0.11,0.055);limb(far,off(p.A),off(p.toe),0.055,0.05,0.035);
+ limb(far,off(p.sh),off(p.E),0.1,0.1,0.062);limb(far,off(p.E),off(p.ha),0.062,0.07,0.045);far.moveTo(p.ha[0]+o[0]+0.075*u,p.ha[1]+o[1]);far.arc(p.ha[0]+o[0],p.ha[1]+o[1],0.075*u,0,7);
+ limb(near,p.H,p.K,0.16,0.145,0.09);limb(near,p.K,p.A,0.09,0.11,0.055);limb(near,p.A,p.toe,0.055,0.05,0.035);
+ torso(near,p);limb(near,p.nb,add(p.nb,dir(p.ps),0.2*u),0.075,0.07,0.08);
+ const hd=p.hd;near.moveTo(hd[0]+0.26*u,hd[1]);near.ellipse(hd[0],hd[1],0.25*u,0.215*u,p.ps,0,7);
+ const nose=add(add(hd,dir(p.ps-90*D),0.2*u),dir(p.ps),0.04*u);near.moveTo(nose[0]+0.05*u,nose[1]);near.arc(nose[0],nose[1],0.05*u,0,7);
+ limb(near,p.sh,p.E,0.1,0.105,0.062);limb(near,p.E,p.ha,0.062,0.075,0.045);near.moveTo(p.ha[0]+0.078*u,p.ha[1]);near.arc(p.ha[0],p.ha[1],0.078*u,0,7);
+ const grad=(a,b)=>{const g=ctx.createLinearGradient(0,G.fy-3*u,0,G.fy);g.addColorStop(0,a);g.addColorStop(1,b);return g};
+ ctx.lineJoin='round';ctx.save();ctx.shadowColor='rgba(255,213,138,'+(0.3+0.4*lv)+')';ctx.shadowBlur=6+20*lv;ctx.strokeStyle=EDGE;ctx.lineWidth=3;ctx.stroke(far);ctx.stroke(near);ctx.restore();
+ ctx.fillStyle=grad('#cfc6ea','#b3a8d6');ctx.fill(far);ctx.strokeStyle=EDGE;ctx.lineWidth=2;ctx.stroke(near);ctx.fillStyle=grad('#f5f2fc','#ddd6f0');ctx.fill(near)}
+function ghost(p,w){const c='rgba('+Math.round(243+12*w)+','+Math.round(239-26*w)+','+Math.round(250-112*w)+','+(0.32+0.38*w).toFixed(2)+')';
+ ctx.save();ctx.setLineDash([6,7]);ctx.strokeStyle=c;ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();
+ [[p.toe,p.A,p.K,p.H,p.S,p.nb],[p.sh,p.E,p.ha]].forEach(s=>{ctx.moveTo(s[0][0],s[0][1]);s.slice(1).forEach(q=>ctx.lineTo(q[0],q[1]))});ctx.stroke();
+ ctx.setLineDash([]);ctx.beginPath();ctx.ellipse(p.hd[0],p.hd[1],0.25*G.u,0.215*G.u,p.ps,0,7);ctx.stroke();ctx.restore()}
+function draw(now){const u=G.u,p=F.p;if(!p)return;
+ const g=ctx.createLinearGradient(0,0,0,LH);g.addColorStop(0,'#232846');g.addColorStop(0.75,'#30264a');g.addColorStop(1,'#1c1830');ctx.fillStyle=g;ctx.fillRect(0,0,LW,LH);
+ const lamp=ctx.createRadialGradient(LW*0.86,LH*0.1,0,LW*0.86,LH*0.1,LH*0.9);lamp.addColorStop(0,'rgba(255,213,138,.16)');lamp.addColorStop(1,'rgba(255,213,138,0)');ctx.fillStyle=lamp;ctx.fillRect(0,0,LW,LH);
+ ctx.fillStyle='#1a1630';ctx.fillRect(0,G.fy,LW,LH-G.fy);
+ // The mat runs along the floor, under the whole body.
+ const m0=G.ax-4.4*u,m1=G.ax+0.9*u;ctx.fillStyle='#5f8574';ctx.beginPath();ctx.ellipse((m0+m1)/2,G.fy+6,(m1-m0)/2,10,0,0,7);ctx.fill();ctx.fillStyle='#7fa391';ctx.fillRect(m0,G.fy-2,m1-m0,8);
+ // A soft glow around the body that swells on the breath in.
+ const cx=(p.H[0]+p.S[0])/2,cy=(p.H[1]+p.S[1])/2,r=u*(1.9+0.9*F.lv),a=ctx.createRadialGradient(cx,cy,u*0.3,cx,cy,r);
+ a.addColorStop(0,'rgba(255,213,138,'+(0.12+0.2*F.lv)+')');a.addColorStop(1,'rgba(255,213,138,0)');ctx.fillStyle=a;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+ if(!F.done)ghost(F.T.pose,F.warm);
+ figure(p,F.lv);
+ if(!F.done)[['hip',p.H,13],['head',p.hd,11],['hand',p.ha,11]].forEach(([k,q,r0])=>{const on=F.drag&&F.drag.k===k,r=(on?17:r0)+Math.sin(now*3+q[0])*1.5;
+  ctx.strokeStyle=on?'#ffd58a':'rgba(255,213,138,.75)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.stroke()})}
+
+const btn=$('floortest');if(btn)btn.addEventListener('click',open);
 }
 </script>
 </body>
