@@ -137,6 +137,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 .tsw svg{width:100%;max-width:120px;height:auto;border-radius:8px}
 .tsw[aria-pressed=true]{border-color:var(--gold);background:rgba(var(--glow),.08)}
 .bpat[aria-pressed=true]{border-color:var(--gold);background:rgba(var(--glow),.07)}
+.safe{font-size:13px;color:var(--soft);border-left:3px solid var(--gold);padding:4px 0 4px 10px;text-align:left;margin:0 0 12px}.pinfo .safe{margin:10px 0 0}
 .pinfo{text-align:left;font-size:14px;border-top:1px solid var(--line);padding-top:10px;margin:0 0 12px}.pinfo p{margin:0 0 6px}.pinfo b{color:var(--ink);font-weight:600}.pinfo ul{color:var(--soft);margin:0;padding-left:18px}.pinfo li{margin:2px 0}
 .plib{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .plib .q{margin-bottom:10px}
@@ -196,7 +197,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 <footer class="bar">
   <button id="breath" aria-label="Hold to breathe in, release to breathe out">Hold to<br>breathe in</button>
   <div class="phase"><strong id="phase">Breathe in</strong><span id="sync">Hold the circle while the light grows</span></div>
-  <details><summary>Testing controls</summary>
+  <details id="testing" hidden><summary>Testing controls</summary>
     <div class="test">
       <label for="flex">Practice so far <input id="flex" type="range" min="0" max="1" step="0.01"> <span id="flexv"></span></label>
       <label><input type="checkbox" id="pct"> Show closeness as a number</label>
@@ -622,7 +623,7 @@ function floorPose(){const p=POSES[S.pose];if(S.mode!=='pose'||!p.floor||!window
   S.done=true;S.doneMsg=ok?'You found '+p.name+'.':'That is your '+p.name+' for today.';sit()}})}
 function welcome(){const g=gd(),hr=new Date().getHours(),done=S.last===today(),q=POSES[S.flowPose],n=S.gDays+(done?0:1);
  card.innerHTML='<h2>'+(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+'</h2><div class="ghead">'+av(g,56)+'<p>'+(done?'Back again today? Coming back is always welcome.':g.hello(n,n===1,n===7))+'</p></div>'+
-  '<p>About five minutes: three slow breaths, today\'s pose ('+q.name+'), three breaths to rest, and one small thank-you.</p><p class="q">How are you arriving today?</p><div class="chips" role="group" aria-label="How you feel">'+
+  '<p>About five minutes: three slow breaths, today\'s pose ('+q.name+'), three breaths to rest, and one small thank-you.</p>'+(S.days===0?'<p class="safe">Move gently and only as far as feels good. Stop if anything hurts, and check with a doctor first if you have an injury or health condition.</p>':'')+'<p class="q">How are you arriving today?</p><div class="chips" role="group" aria-label="How you feel">'+
   MOODS.map((x,i)=>'<button class="chip" data-m="'+i+'" aria-pressed="false">'+x[0]+'</button>').join('')+'</div><p id="mline" aria-live="polite">&nbsp;</p>'+
   '<div class="acts"><button class="link" data-act="mstep">Not sure today</button><button class="link" data-act="free">Just move freely</button></div>'+
   '<div class="acts"><button class="link" data-act="guides">Meet the other guides</button><button class="link" data-act="colors">Colours</button></div>'}
@@ -674,7 +675,7 @@ const thumbCache={};
 function poseStep(view){const i=view??S.flowPose,p=POSES[i],other=i!==S.flowPose,n=S.doneP[p.id]||0;
  card.innerHTML='<h2>'+(other?p.name:'Today\'s pose')+'</h2>'+thumb(p.t,88)+'<p class="q">'+p.name+' <span class="skt">'+p.skt+'</span></p>'+
   '<p>'+p.info[0]+' '+(n?'You have practiced it '+(n===1?'once':n+' times')+'.':'')+(p.floor?' You\'ll turn your phone on its side for this one.':'')+'</p>'+
-  '<div class="pinfo"><p><b>'+gd().name+':</b> &ldquo;'+gd().pose[p.id]+'&rdquo;</p><p><b>'+p.skt+':</b> '+p.mean+'.</p><p><b>How:</b> '+p.cue+'</p><ul>'+p.info.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'+
+  '<div class="pinfo"><p><b>'+gd().name+':</b> &ldquo;'+gd().pose[p.id]+'&rdquo;</p><p><b>'+p.skt+':</b> '+p.mean+'.</p><p><b>How:</b> '+p.cue+'</p><ul>'+p.info.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ul><p class="safe">Move gently and only as far as feels good. Stop if anything hurts, and check with a doctor first if you have an injury or health condition.</p></div>'+
   '<div class="acts">'+(other?'<button class="primary" data-act="swap" data-i="'+i+'">Practice this today</button><button class="link" data-act="today">Back to today\'s pose</button>':'<button class="primary" data-act="breathe">Begin</button><button class="link" data-act="bstep">Back</button>')+'</div>'+
   '<div class="plib"><p class="q">Your poses</p><div class="plist" role="group" aria-label="Your poses">'+POSES.map((q,j)=>{const c=S.doneP[q.id]||0,today=j===S.flowPose;
    return '<button class="pv" data-pv="'+j+'" aria-pressed="'+(j===i)+'">'+thumb(q.t,34)+q.name+'<small>'+(today?'Today':c?'Done '+c+'×':'New')+'</small></button>'}).join('')+'</div></div>'}
@@ -695,6 +696,7 @@ card.addEventListener('click',ev=>{const mb=ev.target.closest('[data-m]');if(mb)
 card.addEventListener('keydown',ev=>{if(ev.target.id==='gin'&&ev.key==='Enter')keepGift();if(ev.target.id==='wown'&&ev.key==='Enter')toPose()});
 $('next').addEventListener('click',sit);$('daily').addEventListener('click',()=>go('welcome'));
 $('skip').addEventListener('click',skipIn);$('tipok').addEventListener('click',()=>{S.tut=true;save()});$('pct').addEventListener('change',e=>{S.pct=e.target.checked});
+if(/[?&]test\b/.test(location.search))$('testing').hidden=false;
 chips();S.cur=cp(SEAT);S.goal=cp(SEAT);if(matchMedia('(prefers-reduced-motion: reduce)').matches){S.doorA=0;go('welcome')}else go('enter');requestAnimationFrame(frame);
 try{if('serviceWorker'in navigator&&window.top===window&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
