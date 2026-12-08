@@ -123,7 +123,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 .card .skt{color:var(--soft);font-weight:400}
 .plib{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .plib .q{margin-bottom:10px}
-.plist{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.plist{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.pv img{max-width:100%;height:auto}
 .pv{background:transparent;border:1px solid var(--line);border-radius:12px;padding:8px 2px;color:var(--ink);font:600 13px "Nunito Sans",sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
 .pv small{color:var(--soft);font-weight:400;font-size:12px}
 .pv:disabled{opacity:.4;cursor:default}
@@ -194,6 +194,9 @@ const POSES=[
  {id:'mountain',name:'Mountain',skt:'Tadasana',mean:'"tada" means mountain',cue:'Feet grounded, arms soft by your sides, the crown of your head lifting.',
   rings:['head','haL','haR'],t:{aL:[8,0],aR:[8,0],gL:[3,0],gR:[3,0],lean:0},start:{aL:[30,38],aR:[14,-28],gL:[17,0],gR:[11,22],lean:9},pre:'Most of us arrive a little lopsided.',
   info:['Builds steady, upright posture and awareness of your feet.','Common mistake: locking the knees. Keep them soft.','Easier: stand with feet hip-width apart.','Care: if you feel dizzy, sit down and breathe.']},
+ {id:'child',name:'Child\'s pose',skt:'Balasana',mean:'"bala" means child',floor:true,rings:[],cue:'Kneel, sink your hips back toward your heels, and rest your forehead on the mat. Arms long in front of you.',
+  t:{aL:[10,-14],aR:[10,-14],gL:[80,165],gR:[80,165],lean:0,floor:true},pre:'A common start: hips hovering above the heels, head held up.',
+  info:['A resting pose that gently stretches the back, hips and thighs.','Common mistake: hips hovering above the heels. Let them sink only as far as is comfortable.','Easier: a cushion between hips and heels, or under your forehead.','Care: widen the knees, or skip it, if your knees or hips complain.']},
  {id:'tree',name:'Tree',skt:'Vrksasana',mean:'"vrksa" means tree',cue:'Bring one foot to your inner calf or thigh, never the knee. Hands meet at your heart.',
   rings:['fR','haL','haR','head'],t:{aL:[15,139],aR:[15,139],gL:[2,0],gR:[62,150],lean:0},start:{aL:[22,25],aR:[30,-20],gL:[4,8],gR:[36,120],lean:7},pre:'A common start: the foot pressed into the side of the knee, arms loose.',
   info:['Strengthens the standing leg and ankle; opens the hip of the lifted leg.','Common mistake: pressing the foot into the side of the knee.','Easier: rest your toes on the floor beside the standing ankle.','Care: stand near a wall if your balance is unsteady.']},
@@ -226,15 +229,15 @@ const GUIDES=[
  {name:'Asha',about:'Warm and unhurried. Has taught for thirty years and still wobbles in Tree.',skin:'#8d5a3b',hair:'#d6d0c8',hs:'bun',top:'#c98fa6',build:15,
   hello:(n,first,last)=>first?'I\'m Asha. I\'ll be with you this week. We\'ll go gently.':last?'Our last day together this week. Thank you for showing up.':'Day '+n+' together. I\'m glad you came back.',
   seat:'Settle in. Nothing to fix yet. Just breathe.',closer:'Getting closer. Breathe out and let it soften.',done:'Stay as long as you like. When you are ready, draw your head down and come to sit.',bye:'Rest well. I\'ll be here tomorrow.',
-  pose:{mountain:'Every pose begins here. It looks like standing, but it is standing on purpose.',tree:'Trees sway and still stand. Let yourself wobble.',warrior:'This warrior is steady, not fierce. Strong legs, soft face.',triangle:'Make a long shape, not a low one. Length matters more than reach.'}},
+  pose:{mountain:'Every pose begins here. It looks like standing, but it is standing on purpose.',tree:'Trees sway and still stand. Let yourself wobble.',warrior:'This warrior is steady, not fierce. Strong legs, soft face.',triangle:'Make a long shape, not a low one. Length matters more than reach.',child:'A pose for resting. Come down to the floor and let the ground hold you.'}},
  {name:'Theo',about:'Plain-spoken. Came to yoga for a sore back and stayed for the quiet.',skin:'#e7c3a0',hair:'#3b2b22',hs:'short',top:'#7fa391',build:10,
   hello:(n,first,last)=>first?'I\'m Theo. Short practice, no pressure. Let\'s see how it goes.':last?'Last day of our week. You kept coming back. That\'s the whole trick.':'Day '+n+'. Good to see you.',
   seat:'Sit however works. A chair is fine. Just breathe.',closer:'Closer. Breathe out, ease in.',done:'Hold it a moment. Then pull your head down and sit.',bye:'That\'s it for today. See you tomorrow.',
-  pose:{mountain:'Looks easy. Most of us stand pretty crooked, though.',tree:'Wobbling is part of it. Use a wall if you like.',warrior:'This one works the legs. You\'ll feel it, and that\'s normal.',triangle:'Don\'t chase the floor. A hand on your shin is fine.'}},
+  pose:{mountain:'Looks easy. Most of us stand pretty crooked, though.',tree:'Wobbling is part of it. Use a wall if you like.',warrior:'This one works the legs. You\'ll feel it, and that\'s normal.',triangle:'Don\'t chase the floor. A hand on your shin is fine.',child:'The easy one. Get down, fold forward, breathe.'}},
  {name:'Mina',about:'Playful and curious. Has a picture in mind for every pose.',skin:'#c99a6e',hair:'#1f1a1a',hs:'curls',top:'#8aa0d6',build:12,
   hello:(n,first,last)=>first?'Hi, I\'m Mina! This week we\'ll make some shapes together.':last?'Last day of our week! Let\'s make it a nice one.':'Day '+n+'! Ready to play?',
   seat:'Imagine your breath is a slow tide, coming in and going out.',closer:'Nearly there. Melt into it on the out-breath.',done:'Enjoy the shape. Then float down to your seat: draw your head toward the mat.',bye:'Lovely work. See you tomorrow!',
-  pose:{mountain:'Picture roots under your feet and a string lifting your head.',tree:'Grow some branches. A little sway in the wind is allowed.',warrior:'Arms like a long bridge, front knee like a strong pillar.',triangle:'Imagine you\'re flat between two panes of glass.'}}];
+  pose:{mountain:'Picture roots under your feet and a string lifting your head.',tree:'Grow some branches. A little sway in the wind is allowed.',warrior:'Arms like a long bridge, front knee like a strong pillar.',triangle:'Imagine you\'re flat between two panes of glass.',child:'Curl up small, like a seed resting in the soil.'}}];
 const gd=()=>GUIDES[S.guide??0];
 function av(g,s){const w=g.build,id='c'+Math.random().toString(36).slice(2,8),h=g.hair;
  const hair=g.hs==='bun'?'<circle cx="20" cy="8.5" r="4" fill="'+h+'"/><path d="M12.2 17 A7.8 7.8 0 0 1 27.8 17 Q20 12 12.2 17Z" fill="'+h+'"/>':
@@ -262,7 +265,7 @@ function hard(){const lm=lim(eff()),g=S.goal;['aL','aR'].forEach(k=>{g[k]=[clamp
 function standTall(){const ka=live()&&POSES[S.pose].start,g=S.goal;S.goal={aL:ka?g.aL:[8,0],aR:ka?g.aR:[8,0],gL:[3,0],gR:[3,0],lean:0,hx:0};S.held=0;S.done=false;S.stoodAt=S.t}
 const canSit=()=>S.mode==='pose'&&!S.sitting&&(S.done||S.mt>60);
 function sit(){if(!canSit())return;S.sitting=true;up();S.goal=cp(BOW);S.closing=true;S.nextMode='breathe';S.nextAt=S.t+4.8}
-function arrive(){const p=POSES[S.pose];standTall();if(p.start){S.goal=cp(p.start);S.stoodAt=-99}}
+function arrive(){const p=POSES[S.pose];if(p.floor){S.goal=cp(SEAT);S.held=0;S.done=false;return}standTall();if(p.start){S.goal=cp(p.start);S.stoodAt=-99}}
 function ground(){if(S.drag)return;const g=S.goal,b=fk(g,0),d=b.fR[1]-b.fL[1];if(Math.abs(d)<1||Math.abs(d)>0.35*G.u)return;
  const low=d>0?['fR','gR','hR',0]:['fL','gL','hL',1],high=d>0?['fL','gL','hL',1]:['fR','gR','hR',0],bot=Math.max(b.fR[1],b.fL[1]),top=Math.min(b.fR[1],b.fL[1]);
  const H=b[high[2]],x=b[high[0]][0];if(Math.hypot(x-H[0],bot-H[1])<=2*G.u-2){const r=limbIK(H,0,high[3],[x,bot],G.L1,G.L2);g[high[1]]=[r[0],r[1]];return}
@@ -444,7 +447,7 @@ function outro(T,dt){const t=OUT0-T;S.doorA=Math.min(1,S.doorA+dt*0.6);
 function leaveStart(){S.shoes=[{side:1,off:IN.shoeR[0]+0.55,rest:true},{side:-1,off:IN.shoeL[0]+0.55,rest:true}];S.vel=null}
 let cycleBest=0;
 function endCycle(){if(S.mode==='breathe'){if(S.breaths<3){S.breaths++;if(S.breaths===3){S.nextMode=S.closing?'reflect':'pose';S.nextAt=S.t+(S.closing?3.5:2.5)}}return}
- if(!live()||S.done)return;const p=POSES[S.pose],req=0.78+0.12*S.flex,honest=cycleBest>=0.5&&S.t-S.lastEdge<15;
+ if(!live()||S.done||POSES[S.pose].floor)return;const p=POSES[S.pose],req=0.78+0.12*S.flex,honest=cycleBest>=0.5&&S.t-S.lastEdge<15;
  if(cycleBest>=req||honest){S.held++;if(S.held>=3){S.done=true;S.flex=Math.min(1,S.flex+0.06);S.doneP[p.id]=(S.doneP[p.id]||0)+1;save();
   const end=S.mode==='pose'?' '+gd().done:' Namaste.';
   S.doneMsg=(cycleBest>=req?'You found '+p.name+'.'+(S.mode==='pose'?'':' Palms together, a slow bow.'):'That is your '+p.name+' for today. A close, honest version counts.')+end}}else S.held=0;cycleBest=0}
@@ -483,7 +486,7 @@ const up=()=>{if(S.drag)hard();S.drag=null;S.ptr=null;S.edge=null;cv.classList.r
 const bt=$('breath'),hon=v=>{S.hold=v;bt.classList.toggle('on',v)};
 bt.addEventListener('pointerdown',ev=>{ev.preventDefault();bt.setPointerCapture(ev.pointerId);hon(true)});['pointerup','pointercancel'].forEach(n=>bt.addEventListener(n,()=>hon(false)));
 window.addEventListener('keydown',ev=>{if(ev.target.closest&&ev.target.closest('input,button,summary'))return;if(ev.code==='Space'&&!ev.repeat){ev.preventDefault();hon(true)}});window.addEventListener('keyup',ev=>{if(ev.code==='Space')hon(false)});
-function chips(){$('poses').innerHTML=POSES.map((p,i)=>'<button class="chip" data-i="'+i+'" aria-pressed="'+(i===S.pose)+'">'+p.name+'</button>').join('');
+function chips(){$('poses').innerHTML=POSES.map((p,i)=>p.floor?'':'<button class="chip" data-i="'+i+'" aria-pressed="'+(i===S.pose)+'">'+p.name+'</button>').join('');
  $('pats').innerHTML=PATS.map((p,i)=>'<button class="chip" data-i="'+i+'" aria-pressed="'+(i===S.pat)+'">'+p.name+'</button>').join('')}
 $('poses').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;S.pose=+b.dataset.i;arrive();cycleBest=0;S.intro=0;more(false);save();chips()});
 $('pats').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;S.pat=+b.dataset.i;S.phase=0;S.pt=0;save();chips()});
@@ -520,7 +523,7 @@ function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flo
  if(m==='welcome'||m==='pose')S.closing=false;
  if(m==='welcome'){S.flowPose=S.days%POSES.length;S.gift='';S.goal=cp(SEAT);if((S.guide==null&&S.days>0)||weekDone())picker();else welcome()}
  if(m==='breathe'){S.t0=S.t;S.breaths=0;S.phase=0;S.pt=0;S.inh=false;S.goal=cp(SEAT)}
- if(m==='pose'){S.pose=S.flowPose;arrive();cycleBest=0;S.intro=0;more(false);chips()}
+ if(m==='pose'){S.pose=S.flowPose;arrive();cycleBest=0;S.intro=0;more(false);chips();if(POSES[S.pose].floor)setTimeout(floorPose,900)}
  if(m==='reflect'){S.goal=cp(BOW);card.innerHTML='<h2>One small thank-you</h2><p class="q">'+PROMPTS[S.days%PROMPTS.length]+'</p><div class="row"><input id="gin" maxlength="120" placeholder="A few words is plenty" aria-label="Something you are grateful for"></div>'+
    '<p>Saved only on this device.</p><div class="acts"><button class="primary" data-act="keep">Keep it</button><button class="link" data-act="close">Skip</button></div>';setTimeout(()=>$('gin')&&$('gin').focus({preventScroll:true}),50)}
  if(m==='close'){S.goal=cp(BOW);if(S.last!==today()){S.days++;S.gDays++;S.last=today()}save();const mins=Math.max(1,Math.round((S.t-S.t0)/60));
@@ -531,6 +534,10 @@ function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flo
  if(m==='gone')card.innerHTML='<h2>Until tomorrow</h2><div class="ghead" style="justify-content:center">'+av(gd(),40)+'<p>'+gd().bye+'</p></div><p>Day '+S.days+' is done. The mat is rolled up and waiting.</p><div class="acts"><button class="link" data-act="enter">Come back in</button></div>';
  if(m==='free'){standTall();chips()}}
 const weekDone=()=>S.gDays>=7&&S.last!==today();
+// A floor pose is shaped on its own side-view screen (the phone on its side), then the practice goes on as usual.
+function floorPose(){const p=POSES[S.pose];if(S.mode!=='pose'||!p.floor||!window.beamFloor)return;
+ window.beamFloor.open({flow:true,done:ok=>{if(S.mode!=='pose')return;if(ok){S.doneP[p.id]=(S.doneP[p.id]||0)+1;S.flex=Math.min(1,S.flex+0.06);save()}
+  S.done=true;S.doneMsg=ok?'You found '+p.name+'.':'That is your '+p.name+' for today.';sit()}})}
 function welcome(){const g=gd(),hr=new Date().getHours(),done=S.last===today(),q=POSES[S.flowPose],n=S.gDays+(done?0:1);
  card.innerHTML='<h2>'+(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+'</h2><div class="ghead">'+av(g,56)+'<p>'+(done?'Back again today? Coming back is always welcome.':g.hello(n,n===1,n===7))+'</p></div>'+
   '<p>About five minutes: three slow breaths, today\'s pose ('+q.name+'), three breaths to rest, and one small thank-you.</p><p class="q">How are you arriving today?</p><div class="chips" role="group" aria-label="How you feel">'+
@@ -546,6 +553,7 @@ function mantraStep(line){if(line!==undefined)S.mLine=line;line=S.mLine;const li
 const toPose=()=>{const v=($('wown')?.value||'').trim();if(v)setM(v);poseStep()};
 // A small drawing of a pose's finished shape, made with the same body proportions as the figure.
 function thumb(t,h){const key=JSON.stringify(t)+'|'+h;if(thumbCache[key])return thumbCache[key];
+ if(t.floor)return window.beamFloor?(thumbCache[key]=window.beamFloor.thumb(h)):'';
  const geo=k=>({u:k,cx:0,floor:0,L1:k,L2:k,T:1.15*k,U:0.62*k,F:0.58*k,hw:0.18*k,sw:0.36*k,hr:0.25*k,nk:0.16*k});
  const g0=G,ox=S.ox,c0=ctx;S.ox=0;G=geo(1);const b1=fk(Object.assign({},t),0);
  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;Object.values(b1).forEach(p=>{if(Array.isArray(p)){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}});
@@ -560,10 +568,10 @@ const thumbCache={};
 // Third welcome step: today's pose, and every pose practiced so far.
 function poseStep(view){const i=view??S.flowPose,p=POSES[i],other=i!==S.flowPose,n=S.doneP[p.id]||0;
  card.innerHTML='<h2>'+(other?p.name:'Today\'s pose')+'</h2>'+thumb(p.t,88)+'<p class="q">'+p.name+' <span class="skt">'+p.skt+'</span></p>'+
-  '<p>'+p.info[0]+' '+(n?'You have practiced it '+(n===1?'once':n+' times')+'.':'')+'</p>'+
+  '<p>'+p.info[0]+' '+(n?'You have practiced it '+(n===1?'once':n+' times')+'.':'')+(p.floor?' You\'ll turn your phone on its side for this one.':'')+'</p>'+
   '<div class="acts">'+(other?'<button class="primary" data-act="swap" data-i="'+i+'">Practice this today</button><button class="link" data-act="pstep">Back to today\'s pose</button>':'<button class="primary" data-act="breathe">Begin</button><button class="link" data-act="mstep">Back</button>')+'</div>'+
   '<div class="plib"><p class="q">Your poses</p><div class="plist" role="group" aria-label="Your poses">'+POSES.map((q,j)=>{const c=S.doneP[q.id]||0,today=j===S.flowPose;
-   return '<button class="pv" data-pv="'+j+'" aria-pressed="'+(j===i)+'"'+(c||today?'':' disabled')+'>'+thumb(q.t,34)+q.name+'<small>'+(today?'Today':c?'Done '+c+'×':'Ahead')+'</small></button>'}).join('')+'</div></div>'}
+   return '<button class="pv" data-pv="'+j+'" aria-pressed="'+(j===i)+'">'+thumb(q.t,34)+q.name+'<small>'+(today?'Today':c?'Done '+c+'×':'New')+'</small></button>'}).join('')+'</div></div>'}
 function picker(){const wd=S.guide!=null&&weekDone(),cur=S.guide;
  card.innerHTML='<h2>'+(wd?'A new week':'Choose a guide for this week')+'</h2><p>'+(wd?'Your week with '+gd().name+' is complete. Stay together, or meet someone new.':cur==null?'You met '+gd().name+' on your first day. Each guide talks you through in their own way. Pick one for this week; you can switch after a week.':'Each guide talks you through in their own way. You will practice together for a week, then you can stay or switch.')+'</p>'+
   '<div class="gpick" role="group" aria-label="Guides">'+GUIDES.map((g,i)=>'<button class="gbtn" data-g="'+i+'" aria-pressed="'+(i===cur)+'">'+av(g,48)+'<div><strong>'+(wd&&i===cur?'Stay with '+g.name:g.name)+'</strong><span>'+g.about+'</span></div></button>').join('')+'</div>'+
@@ -595,7 +603,7 @@ const ang=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
 // Angles for the torso and head are kept in one unbroken range: -90° is straight up, -180° is forward
 // (the figure faces left), and below -180° tips toward the floor.
 const norm=a=>{while(a>Math.PI/2)a-=2*Math.PI;while(a<=-1.5*Math.PI)a+=2*Math.PI;return a};
-let el,cv,ctx,raf=0,rot=false,LW=0,LH=0,G=null,F=null;
+let opts=null,el,cv,ctx,raf=0,rot=false,LW=0,LH=0,G=null,F=null;
 const LINES={
  pre:'A common start: hips hovering above the heels, head held up, hands resting on the thighs.',
  cue:'Kneel, then let your hips sink back toward your heels and your forehead rest on the mat. Arms long in front of you.',
@@ -606,17 +614,17 @@ const LINES={
  near:'Nearly there. Let each breath out soften you a little further.',
  rest:'Rest here. Breathe into the back of your body and feel it rise.'};
 
-function open(){
- if(el)return;
+function open(o){
+ if(el)return;opts=o&&o.flow?o:null;
  el=document.createElement('div');el.id='fl';el.setAttribute('role','dialog');el.setAttribute('aria-label',"Floor test: Child's pose");
  el.innerHTML='<div id="flin"><canvas id="flcv" aria-label="Figure kneeling on a mat, to shape into Child\'s pose"></canvas>'+
   '<div class="fltop"><div class="flg"><b>Child\'s pose</b> <span class="skt">Balasana</span><p id="flsay"></p></div>'+
-  '<div class="flr"><button class="link" id="flx">Leave the test</button><strong id="flw">Finding it</strong></div></div>'+
+  '<div class="flr"><button class="link" id="flx">'+(opts?'Skip this pose':'Leave the test')+'</button><strong id="flw">Finding it</strong></div></div>'+
   '<div class="flbr"><strong id="flph">Breathe in</strong><span id="flsy">Breathe in with the light</span></div>'+
   '<button class="primary" id="flup" hidden>Come back up</button></div>'+
   '<div id="flturn">Turn your phone on its side</div>';
  document.body.appendChild(el);cv=$('flcv');ctx=cv.getContext('2d');
- $('flx').onclick=close;$('flup').onclick=close;
+ $('flx').onclick=()=>close(F.done);$('flup').onclick=()=>close(true);
  F={f:0.32,fG:0.32,th:-112*D,hdG:null,hdLock:null,haG:null,maxF:0.84,t:0,phase:0,pt:0,drag:null,warm:0,s:0,good:0,done:false,say:'pre',sayT:0,outs:0,lv:0};
  lay();
  // Start: the mistake. Hips lifted, head up, hands resting on the thighs.
@@ -627,7 +635,14 @@ function open(){
  setTimeout(()=>{const t=$('flturn');if(t)t.style.opacity=0},4000);
  let last=performance.now();const loop=now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;step(dt);draw(now/1000);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
 }
-function close(){cancelAnimationFrame(raf);removeEventListener('resize',relay);if(el)el.remove();el=null}
+function close(ok){cancelAnimationFrame(raf);removeEventListener('resize',relay);if(el)el.remove();el=null;const o=opts;opts=null;if(o)o.done(!!ok)}
+// A small side-view picture of the finished pose, for the pose list.
+function thumb(h){const d=devicePixelRatio||1,u=h/1.15,w=Math.round(3.9*u),keep=[ctx,G,F,LW,LH],c=document.createElement('canvas');c.width=Math.round(w*d);c.height=Math.round(h*d);
+ try{ctx=c.getContext('2d');ctx.scale(d,d);LW=w;LH=h;G={u,fy:h-0.08*u,ax:w-0.75*u};F={f:0.97,fG:0.97,th:-100*D,hdG:null,haG:null,maxF:1,lv:0};target();F.th=F.T.th;
+  ctx.strokeStyle='#7fa391';ctx.lineWidth=Math.max(1.5,0.07*u);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0.05*u,G.fy+0.03*u);ctx.lineTo(w-0.05*u,G.fy+0.03*u);ctx.stroke();figure(F.T.pose,0)}
+ finally{[ctx,G,F,LW,LH]=keep}
+ return '<img class="pthumb" src="'+c.toDataURL()+'" width="'+w+'" height="'+h+'" alt="">'}
+window.beamFloor={open,thumb};
 function relay(){if(!el)return;const keep={f:F.f};lay();target();F.f=keep.f;F.lastH=null}
 
 function lay(){
@@ -759,7 +774,7 @@ function draw(now){const u=G.u,p=F.p;if(!p)return;
  if(!F.done)[['hip',p.H,13],['head',p.hd,11],['hand',p.ha,11]].forEach(([k,q,r0])=>{const on=F.drag&&F.drag.k===k,r=(on?17:r0)+Math.sin(now*3+q[0])*1.5;
   ctx.strokeStyle=on?'#ffd58a':'rgba(255,213,138,.75)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.stroke()})}
 
-const btn=$('floortest');if(btn)btn.addEventListener('click',open);
+const btn=$('floortest');if(btn)btn.addEventListener('click',()=>open());
 }
 </script>
 </body>
