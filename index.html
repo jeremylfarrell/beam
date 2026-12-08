@@ -50,6 +50,7 @@ h1{font:600 clamp(22px,3vw,30px)/1.1 Comfortaa,Lexend,sans-serif;text-transform:
 .link{background:none;border:0;color:var(--gold);font:600 14px "Nunito Sans",sans-serif;padding:6px 0 0;cursor:pointer}
 .meter{position:absolute;right:max(16px,3vw);top:8px;text-align:right;font-size:13px;color:var(--soft)}
 .meter strong{display:block;font:600 22px Lexend,sans-serif;color:var(--ink)}
+.bar{transition:opacity .42s ease}.bar.going{opacity:0}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:10px max(16px,3vw) max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:linear-gradient(var(--bg2),var(--bg))}
 #breath{--p:0;flex:none;width:84px;height:84px;border-radius:50%;border:0;cursor:pointer;color:var(--onGold);font:600 13px/1.15 "Nunito Sans",sans-serif;background:radial-gradient(circle at 50% 50%,var(--gold) 0 58%,transparent 59%),conic-gradient(var(--gold) calc(var(--p)*1turn),rgba(var(--glow),.18) 0);user-select:none;-webkit-user-select:none;touch-action:none}
 #breath.on{filter:brightness(1.12)}
@@ -146,7 +147,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 .pv[aria-pressed=true]{border-color:var(--gold);background:rgba(var(--glow),.07)}
 @media(max-width:600px){header{padding-top:max(8px,env(safe-area-inset-top))}.card h2{font-size:22px}.card{padding:18px 16px 14px}.mantra{bottom:44px}.chips{margin-left:0;width:100%}.guide{top:6px;padding:10px 12px}.meter{top:30%}.say{font-size:14px}#breath{width:72px;height:72px}}
 @media(prefers-reduced-motion:reduce){#breath,.guide,.meter,.phase,.pat,.say{transition:none}.card,.card.out{animation-duration:.01s}}
-#fl{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:hidden;touch-action:none}
+#fl{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:hidden;touch-action:none;opacity:0;transition:opacity .55s ease}#fl.in{opacity:1}
 #flin{position:absolute;left:0;top:0;transform-origin:0 0}
 #flcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .fltop{position:absolute;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));top:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}
@@ -305,7 +306,7 @@ const disp=()=>{const c=S.cur,s=S.sec;return{aL:[c.aL[0]+s.arm,c.aL[1]],aR:[c.aR
 function hard(){const lm=lim(eff()),g=S.goal;['aL','aR'].forEach(k=>{g[k]=[clamp(g[k][0],lm.arm[0],lm.arm[1]),clamp(g[k][1],-lm.armB,lm.armB)]});['gL','gR'].forEach(k=>{g[k]=[clamp(g[k][0],lm.leg[0],lm.leg[1]),clamp(g[k][1],-lm.legB,lm.legB)]});g.lean=clamp(g.lean,-lm.lean,lm.lean);g.hx=clamp(g.hx||0,-0.8,0.8)}
 function standTall(){const ka=live()&&POSES[S.pose].start,g=S.goal;S.goal={aL:ka?g.aL:[8,0],aR:ka?g.aR:[8,0],gL:[3,0],gR:[3,0],lean:0,hx:0};S.held=0;S.done=false;S.stoodAt=S.t}
 const canSit=()=>S.mode==='pose'&&!S.sitting&&(S.done||S.mt>60);
-function sit(){if(!canSit())return;S.sitting=true;up();S.goal=cp(BOW);S.closing=true;S.nextMode='breathe';S.nextAt=S.t+4.8}
+function sit(){if(!canSit())return;S.sitting=true;S.riseT=S.t;up();S.goal=cp(BOW);S.closing=true;S.nextMode='breathe';S.nextAt=S.t+4.8}
 function arrive(){const p=POSES[S.pose];if(p.floor){S.goal=cp(SEAT);S.held=0;S.done=false;return}standTall();if(p.start){S.goal=cp(p.start);S.stoodAt=-99}}
 function ground(){if(S.drag)return;const g=S.goal,b=fk(g,0),d=b.fR[1]-b.fL[1];if(Math.abs(d)<1||Math.abs(d)>0.35*G.u)return;
  const low=d>0?['fR','gR','hR',0]:['fL','gL','hL',1],high=d>0?['fL','gL','hL',1]:['fR','gR','hR',0],bot=Math.max(b.fR[1],b.fL[1]),top=Math.min(b.fR[1],b.fL[1]);
@@ -316,7 +317,7 @@ function ground(){if(S.drag)return;const g=S.goal,b=fk(g,0),d=b.fR[1]-b.fL[1];if
 const LIMBS=['aL','aR','gL','gR'];
 function ease(dt){const c=S.cur,g=S.goal,V=S.vel||(S.vel={aL:[0,0],aR:[0,0],gL:[0,0],gR:[0,0],lean:0,hx:0});
  if(S.drag){const k=Math.min(1,dt*12);LIMBS.forEach(n=>{c[n]=[c[n][0]+(g[n][0]-c[n][0])*k,c[n][1]+nb(g[n][1]-c[n][1])*k];V[n]=[0,0]});c.lean+=(g.lean-c.lean)*k;V.lean=0;c.hx=(c.hx||0)+((g.hx||0)-(c.hx||0))*k;V.hx=0}
- else{const w=3.4,st=(x,d,v)=>{v+=(w*w*d-2*w*v)*dt;return[x+v*dt,v]};
+ else{const w=S.t-(S.riseT??-99)<3?1.7:3.4,st=(x,d,v)=>{v+=(w*w*d-2*w*v)*dt;return[x+v*dt,v]};
   LIMBS.forEach(n=>{const a=st(c[n][0],g[n][0]-c[n][0],V[n][0]),b=st(c[n][1],nb(g[n][1]-c[n][1]),V[n][1]);c[n]=[a[0],b[0]];V[n]=[a[1],b[1]]});
   const l=st(c.lean,g.lean-c.lean,V.lean);c.lean=l[0];V.lean=l[1];const x=st(c.hx||0,(g.hx||0)-(c.hx||0),V.hx||0);c.hx=x[0];V.hx=x[1]}
  ground();
@@ -445,15 +446,15 @@ function aura(b,lv){const cx=(b.head[0]+b.P[0])/2,cy=(b.head[1]+b.P[1]+G.u)/2,r=
 function handles(b,now){rings().forEach(k=>{const p=ringAt(b,k),on=S.drag&&S.drag.key===k,r=(on?16:k[0]==='k'||k[0]==='e'?8:k==='hip'?13:11)+Math.sin(now*3+p[0])*1.5;ctx.strokeStyle=on?BT.gold:'rgba('+BT.glow+',.75)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.stroke()})}
 function draw(now,sc){scene(S.level);if(S.shift===null)S.shift=restShift(disp());const lv=live();
  // The faint outline warms toward gold as the figure nears the pose.
- const rq=0.78+0.12*S.flex;S.warm+=(clamp((sc.s-0.45)/(rq-0.45),0,1)-S.warm)*0.08;if(lv)body(sc.g,true,S.warm);const b=fk(disp(),S.shift);
+ const rq=0.78+0.12*S.flex;S.warm+=(clamp((sc.s-0.45)/(rq-0.45),0,1)-S.warm)*0.08;const ra=lv?clamp((S.mt-0.3)/1.2,0,1):1;if(lv){ctx.save();ctx.globalAlpha=ra;body(sc.g,true,S.warm);ctx.restore()}const b=fk(disp(),S.shift);
  // Far away (in the doorway) the figure is drawn smaller and higher up, then grows as it walks forward.
  const far=S.depth<0.999||S.fa<0.999;if(far){const s=0.6+0.4*S.depth,fx=G.cx+S.ox,fy=room().dy+(G.floor-room().dy)*S.depth;ctx.save();ctx.globalAlpha=S.fa;ctx.translate(fx,fy);ctx.scale(s,s);ctx.translate(-fx,-G.floor)}
  aura(b,S.level);
- if(lv)['haL','haR','fL','fR','head'].forEach((k,i)=>{if(!rings().includes(k))return;const p=sc.g[k];ctx.fillStyle=sc.per[i]>0.8?BT.gold:BT.ringOff;ctx.beginPath();ctx.arc(p[0],p[1],4,0,7);ctx.fill()});
+ if(lv){ctx.save();ctx.globalAlpha=ra}if(lv)['haL','haR','fL','fR','head'].forEach((k,i)=>{if(!rings().includes(k))return;const p=sc.g[k];ctx.fillStyle=sc.per[i]>0.8?BT.gold:BT.ringOff;ctx.beginPath();ctx.arc(p[0],p[1],4,0,7);ctx.fill()});if(lv)ctx.restore();
  body(b,false,S.level);
  if(S.shoes)S.shoes.forEach(s=>{const f=b[s.side>0?'fR':'fL'];s.foot=f;if(!s.at&&!s.rest)shoe(f[0],f[1],s.side)});
  if(far)ctx.restore();
- if(S.dim>0.01){ctx.fillStyle='rgba('+BT.dim+','+(0.5*S.dim).toFixed(3)+')';ctx.fillRect(0,0,W,H)}if(lv&&!S.sitting)handles(b,now);
+ if(S.dim>0.01){ctx.fillStyle='rgba('+BT.dim+','+(0.5*S.dim).toFixed(3)+')';ctx.fillRect(0,0,W,H)}if(lv&&!S.sitting){ctx.save();ctx.globalAlpha=ra;handles(b,now);ctx.restore()}
  // First-time hint: a soft fingertip slides from the ring furthest from its outline toward it, again and again.
  if(lv&&!$('tip').hidden&&!S.drag){if(!S.tipKey){const rk=rings().filter(k=>['haL','haR','fL','fR'].includes(k)),ks=rk.length?rk:['haL'];S.tipKey=ks.reduce((a,k)=>Math.hypot(b[k][0]-sc.g[k][0],b[k][1]-sc.g[k][1])>Math.hypot(b[a][0]-sc.g[a][0],b[a][1]-sc.g[a][1])?k:a,ks[0])}
   const k=S.tipKey,A=b[k],T=sc.g[k],ph=(now%2.4)/2.4,f=sm(clamp((ph-0.15)/0.6,0,1))*0.8,x=A[0]+(T[0]-A[0])*f,y=A[1]+(T[1]-A[1])*f,al=Math.min(1,ph/0.12)*Math.min(1,(1-ph)/0.15);
@@ -544,7 +545,7 @@ let last=performance.now(),sayT=0;
 function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;S.t+=dt;S.mt+=dt;if(S.nextAt&&S.t>=S.nextAt){S.nextAt=0;go(S.nextMode||'pose')}if(W&&H){breathe(dt);
  const dimT=S.mode==='gone'?0.75:S.mode==='leave'?(S.mt>OUT0-1?0.75:0.15):S.sitting||S.mode==='reflect'||S.mode==='close'?0.22:0;S.dim=(S.dim||0)+(dimT-(S.dim||0))*Math.min(1,dt*0.6);
  if(S.mode==='gone'){}else if(S.mode==='leave'){if(outro(S.mt,dt))go('gone')}else if(S.mode==='enter'){if(S.inNeed){S.inNeed=false;enterStart();S.mt=0}if(intro(S.mt,dt))ease(dt);if(S.mt>=IN.end){enterEnd();go('welcome')}}else{ease(dt);if(S.doorA>0.35)S.doorA=Math.max(0.35,S.doorA-dt*0.5)}mind(dt);
- if(!S.drag){const tgt=restShift(disp());S.shift=S.shift===null?tgt:S.shift+(tgt-S.shift)*Math.min(1,dt*6)}
+ if(!S.drag){const tgt=restShift(disp());S.shift=S.shift===null?tgt:S.shift+(tgt-S.shift)*Math.min(1,dt*(S.t-(S.riseT??-99)<3?1.7:6))}
  if(S.drag&&S.ptr){const e=solve(S.drag.key,S.ptr);S.edge=e;if(e)S.lastEdge=S.t}
  const sc=score();cycleBest=Math.max(cycleBest,sc.s);if(live())S.intro=(S.intro||0)+dt;if(S.intro>11)S.seen[POSES[S.pose].id]=true;draw(now/1000,sc);ui(sc)}
  requestAnimationFrame(frame)}
@@ -584,10 +585,15 @@ let lock=null;
 async function awake(){const want=(S.mode==='breathe'||S.mode==='pose')&&document.visibilityState==='visible';
  try{if(want&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}else if(!want&&lock){await lock.release();lock=null}}catch(e){lock=null}}
 document.addEventListener('visibilitychange',awake);
+// On phones the footer leaves the pose screen; it fades out first and fades back in after.
+function barOff(on){const b=document.querySelector('.bar');clearTimeout(S.barT);
+ if(!matchMedia('(max-width:600px)').matches){b.classList.remove('going');b.classList.toggle('off',on);return}
+ if(on){if(b.classList.contains('off'))return;b.classList.add('going');S.barT=setTimeout(()=>{b.classList.add('off');b.classList.remove('going')},420)}
+ else{if(!b.classList.contains('off')){b.classList.remove('going');return}b.classList.add('going');b.classList.remove('off');void b.offsetWidth;b.classList.remove('going')}}
 function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flow=m!=='free',cm=m==='welcome'||m==='reflect'||m==='close'||m==='gone',quiet=cm||m==='enter'||m==='leave';
  if(m!=='enter'&&m!=='leave'&&m!=='gone'&&(S.depth<1||S.fa<1)){enterEnd();if(S.mode!=='free')S.cur=cp(SEAT)}$('skip').hidden=m!=='enter';
  $('tag').hidden=m!=='welcome';$('poses').classList.toggle('hide',flow);$('sub').classList.toggle('hide',flow);$('steps').classList.toggle('hide',!flow);
- document.querySelector('.guide').classList.toggle('fade',quiet);document.querySelector('.meter').classList.toggle('fade',quiet);document.querySelector('.bar').classList.toggle('rest',quiet);document.querySelector('.bar').classList.toggle('hands',m==='pose'||m==='free');document.querySelector('.bar').classList.toggle('off',m==='pose');$('cv').parentNode.classList.toggle('posing',m==='pose');$('cv').parentNode.classList.toggle('freeing',m==='free');
+ document.querySelector('.guide').classList.toggle('fade',quiet);document.querySelector('.meter').classList.toggle('fade',quiet);document.querySelector('.bar').classList.toggle('rest',quiet);document.querySelector('.bar').classList.toggle('hands',m==='pose'||m==='free');barOff(m==='pose');$('cv').parentNode.classList.toggle('posing',m==='pose');$('cv').parentNode.classList.toggle('freeing',m==='free');
  if(m==='enter')S.inNeed=true;
  S.thoughts.forEach(t=>{t.el.style.transition='opacity .6s';t.el.style.opacity=0;setTimeout(()=>t.el.remove(),650)});S.thoughts=[];
  if(!cm)cardOut();steps();$('say').textContent='';const p=POSES[S.flowPose];
@@ -595,7 +601,7 @@ function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flo
  if(m==='welcome'||m==='pose')S.closing=false;
  if(m==='welcome'){S.flowPose=S.days%POSES.length;S.gift='';S.goal=cp(SEAT);if((S.guide==null&&S.days>0)||weekDone())picker();else welcome()}
  if(m==='breathe'){S.t0=S.t;S.breaths=0;S.phase=0;S.pt=0;S.inh=false;S.goal=cp(SEAT);if(!S.closing&&POSES[S.flowPose].floor)setTimeout(floorSession,700)}
- if(m==='pose'){S.pose=S.flowPose;arrive();cycleBest=0;S.intro=0;more(false);chips();if(POSES[S.pose].floor)setTimeout(floorPose,900)}
+ if(m==='pose'){S.pose=S.flowPose;S.riseT=S.t;arrive();cycleBest=0;S.intro=0;more(false);chips();if(POSES[S.pose].floor)setTimeout(floorPose,900)}
  if(m==='reflect'){S.goal=cp(BOW);card.innerHTML='<h2>One small thank-you</h2><p class="q">'+PROMPTS[S.days%PROMPTS.length]+'</p><div class="row"><input id="gin" maxlength="120" placeholder="A few words is plenty" aria-label="Something you are grateful for"></div>'+
    '<p>Saved only on this device.</p><div class="acts"><button class="primary" data-act="keep">Keep it</button><button class="link" data-act="close">Skip</button></div>';setTimeout(()=>$('gin')&&$('gin').focus({preventScroll:true}),50)}
  if(m==='close'){S.goal=cp(BOW);if(S.last!==today()){S.days++;S.gDays++;S.last=today()}save();const mins=Math.max(1,Math.round((S.t-S.t0)/60));
@@ -730,7 +736,7 @@ function open(o){
   '<div class="flbr"><span class="flglow" id="flglow"></span><strong id="flph">Breathe in</strong><span id="flsy">Breathe in with the light</span></div>'+
   '<button class="primary" id="flup" hidden>Come back up</button></div>'+
   '<div id="flturn">Turn your phone on its side</div>';
- document.body.appendChild(el);cv=$('flcv');ctx=cv.getContext('2d');
+ document.body.appendChild(el);void el.offsetWidth;el.classList.add('in');cv=$('flcv');ctx=cv.getContext('2d');
  $('flx').onclick=()=>sess?skip():close(F.done);$('flup').onclick=()=>sess?toRest(true):close(true);
  F={f:0.32,fG:0.32,th:-112*D,hdG:null,hdLock:null,haG:null,maxF:0.84,t:0,phase:0,pt:0,bp:0,ph:(opts&&opts.ph)||[4,0,6,0],breaths:0,drag:null,warm:0,s:0,good:0,done:false,say:'pre',sayT:0,outs:0,lv:0,stage:'pose',ok:false};
  lay();
@@ -753,7 +759,9 @@ function toPose(){const u=G.u;F.stage='pose';F.t=0;F.good=0;F.done=false;F.say='
  $('flx').textContent='Skip this pose';$('flw').textContent='Finding it'}
 function toRest(ok){F.ok=F.ok||!!ok;toSeat('rest')}
 function skip(){if(F.stage==='breathe')toPose();else if(F.stage==='pose')toRest(F.done);else close(F.ok)}
-function close(ok){cancelAnimationFrame(raf);removeEventListener('resize',relay);if(el)el.remove();el=null;const o=opts;opts=null;if(o)o.done(!!ok)}
+// The app behind moves on at once while the side view fades away over it.
+function close(ok){if(!el||el.dataset.closing)return;el.dataset.closing='1';const o=opts,me=el;opts=null;if(o)o.done(!!ok);me.classList.remove('in');
+ setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',relay);me.remove();if(el===me)el=null},560)}
 // A small side-view picture of the finished pose, for the pose list.
 function thumb(h){const d=devicePixelRatio||1,u=h/1.15,w=Math.round(3.9*u),keep=[ctx,G,F,LW,LH],c=document.createElement('canvas');c.width=Math.round(w*d);c.height=Math.round(h*d);
  try{ctx=c.getContext('2d');ctx.scale(d,d);LW=w;LH=h;G={u,fy:h-0.08*u,ax:w-0.75*u};F={f:0.97,fG:0.97,th:-100*D,hdG:null,haG:null,maxF:1,lv:0};target();F.th=F.T.th;
@@ -896,10 +904,10 @@ function draw(now){const u=G.u,p=F.p;if(!p)return;
  // A soft glow around the body that swells on the breath in.
  const cx=(p.H[0]+p.S[0])/2,cy=(p.H[1]+p.S[1])/2,r=u*(1.9+0.9*F.lv),a=ctx.createRadialGradient(cx,cy,u*0.3,cx,cy,r);
  a.addColorStop(0,'rgba('+BT.glow+','+(0.12+0.2*F.lv)+')');a.addColorStop(1,'rgba('+BT.glow+',0)');ctx.fillStyle=a;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
- if(!F.done&&F.stage==='pose')ghost(F.T.pose,F.warm);
+ const fa=clamp((F.t-0.3)/1.2,0,1);ctx.save();ctx.globalAlpha=fa;if(!F.done&&F.stage==='pose')ghost(F.T.pose,F.warm);ctx.restore();
  figure(p,F.lv);
- if(!F.done&&F.stage==='pose')[['hip',p.H,13],['head',p.hd,11],['hand',p.ha,11]].forEach(([k,q,r0])=>{const on=F.drag&&F.drag.k===k,r=(on?17:r0)+Math.sin(now*3+q[0])*1.5;
-  ctx.strokeStyle=on?BT.gold:'rgba('+BT.glow+',.75)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.stroke()})}
+ ctx.save();ctx.globalAlpha=fa;if(!F.done&&F.stage==='pose')[['hip',p.H,13],['head',p.hd,11],['hand',p.ha,11]].forEach(([k,q,r0])=>{const on=F.drag&&F.drag.k===k,r=(on?17:r0)+Math.sin(now*3+q[0])*1.5;
+  ctx.strokeStyle=on?BT.gold:'rgba('+BT.glow+',.75)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.stroke()});ctx.restore()}
 
 const btn=$('floortest');if(btn)btn.addEventListener('click',()=>open());
 }
