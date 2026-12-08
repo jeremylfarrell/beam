@@ -98,7 +98,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 .bcue{--lv:0;position:absolute;z-index:2;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:14px;color:var(--soft);white-space:nowrap;pointer-events:none;display:none;align-items:center;gap:10px}
 .bglow{flex:none;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#fff6dc,var(--gold) 55%,rgba(var(--glow),0) 75%);
  transform:scale(calc(.55 + .75*var(--lv)));opacity:calc(.3 + .5*var(--lv));box-shadow:0 0 calc(4px + 14px*var(--lv)) rgba(var(--glow),.45)}
-.stage.posing .bcue{display:flex}.stage.posing .mantra{bottom:40px}.bar.off .phase{display:none}
+.stage.posing .bcue{display:flex}.stage.freeing .say{display:none}.stage.posing .mantra{bottom:40px}.bar.off .phase{display:none}
 @media(max-width:600px){.bar.off{display:none}}
 .tip{position:absolute;z-index:4;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 16px;font-size:14px;white-space:nowrap;max-width:calc(100% - 24px);animation:soft .8s ease both}
 .tip .link{padding:6px 8px}
@@ -136,6 +136,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 .tsw svg{width:100%;max-width:120px;height:auto;border-radius:8px}
 .tsw[aria-pressed=true]{border-color:var(--gold);background:rgba(var(--glow),.08)}
 .bpat[aria-pressed=true]{border-color:var(--gold);background:rgba(var(--glow),.07)}
+.pinfo{text-align:left;font-size:14px;border-top:1px solid var(--line);padding-top:10px;margin:0 0 12px}.pinfo p{margin:0 0 6px}.pinfo b{color:var(--ink);font-weight:600}.pinfo ul{color:var(--soft);margin:0;padding-left:18px}.pinfo li{margin:2px 0}
 .plib{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .plib .q{margin-bottom:10px}
 .plist{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.pv img{max-width:100%;height:auto}
@@ -154,6 +155,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 .flg p{margin:3px 0 0;font-size:14px;line-height:1.35;min-height:2.7em}
 .flr{text-align:right;font-size:13px;color:var(--soft)}.flr strong{display:block;font:600 18px Lexend,sans-serif;color:var(--ink);margin-top:4px}.flr button{pointer-events:auto;padding-top:0}
 .flbr{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);text-align:center;pointer-events:none;white-space:nowrap}
+.flglow{--lv:0;display:inline-block;vertical-align:middle;width:22px;height:22px;margin-right:12px;border-radius:50%;background:radial-gradient(circle,#fff6dc,var(--gold) 55%,rgba(var(--glow),0) 75%);transform:scale(calc(.55 + .75*var(--lv)));opacity:calc(.35 + .55*var(--lv));box-shadow:0 0 calc(4px + 16px*var(--lv)) rgba(var(--glow),.5)}
 .flbr strong{font:600 16px Lexend,sans-serif;margin-right:10px}.flbr span{color:var(--soft);font-size:14px}
 #flup{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:12px;animation:soft 1s ease both}
 #flturn{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;pointer-events:none;transition:opacity .8s;white-space:nowrap}
@@ -289,9 +291,13 @@ try{window.claude?.hot?.snapshot?.(keep)}catch(e){}
 const save=()=>{try{localStorage.setItem('shapepose',JSON.stringify(keep()))}catch(e){}};
 const MANTRAS=['I am here','Breathe in calm, breathe out tension','This moment is enough','Om shanti'];
 const CLUTTER=['Did I reply to that email?','What\'s for dinner?','I should be doing something else','Is my phone on silent?','That meeting tomorrow...','Did I lock the door?','I need to buy milk','What time is it?','Am I doing this right?','That song is stuck in my head','I forgot to call them back','The laundry is still in the machine'];
-let W=0,H=0,G={};
+let W=0,H=0,G={},barH=0;
+// The floor sits at the same place on the screen in every step, measured from the bottom of the window
+// as if the footer were showing, so hiding the footer or the tagline never moves the figure up or down.
 const resize=()=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
- const u=Math.min(H*0.15,W*(W<600?0.17:0.115));G={u,cx:W*(W<600?0.5:0.55),floor:H-(W<600?92:62),L1:u,L2:u,T:1.15*u,U:0.62*u,F:0.58*u,hw:0.18*u,sw:0.36*u,hr:0.25*u,nk:0.16*u};S.shift=null};
+ const bar=document.querySelector('.bar');if(bar&&bar.offsetHeight>0)barH=bar.offsetHeight;const bh=barH||140,hdr=document.querySelector('header'),ht=hdr?hdr.getBoundingClientRect().top:0;
+ const floorY=innerHeight-bh-(W<600?92:62),room=innerHeight-bh-ht-(W<600?100:96);
+ const u=Math.min(Math.max(200,room)*0.15,W*(W<600?0.17:0.115));G={u,cx:W*(W<600?0.5:0.55),floor:Math.min(H-24,floorY-r.top),L1:u,L2:u,T:1.15*u,U:0.62*u,F:0.58*u,hw:0.18*u,sw:0.36*u,hr:0.25*u,nk:0.16*u};S.shift=null};
 const ro=new ResizeObserver(resize);ro.observe(cv);
 const eff=()=>Math.min(1,0.22+0.5*S.flex+0.35*S.open);
 const soft=(v,lo,hi)=>v>hi?hi+7*(1-Math.exp(-(v-hi)/15)):v<lo?lo-7*(1-Math.exp(-(lo-v)/15)):v;
@@ -513,7 +519,7 @@ function outro(T,dt){const t=OUT0-T;S.doorA=Math.min(1,S.doorA+dt*0.6);
  intro(t,dt);S.doorO=sm((IN.walk[1]+0.8-t)/0.9)*sm(t/1.0);return false}
 function leaveStart(){S.shoes=[{side:1,off:IN.shoeR[0]+0.55,rest:true},{side:-1,off:IN.shoeL[0]+0.55,rest:true}];S.vel=null}
 let cycleBest=0;
-function endCycle(){if(S.mode==='breathe'){if(S.breaths<3){S.breaths++;if(S.breaths===3){S.nextMode=S.closing?'reflect':'pose';S.nextAt=S.t+(S.closing?2.5:0.3)}}return}
+function endCycle(){if(S.floorOn)return;if(S.mode==='breathe'){if(S.breaths<3){S.breaths++;if(S.breaths===3){S.nextMode=S.closing?'reflect':'pose';S.nextAt=S.t+(S.closing?2.5:0.3)}}return}
  if(!live()||S.done||POSES[S.pose].floor)return;const p=POSES[S.pose],req=0.78+0.12*S.flex,honest=cycleBest>=0.5&&S.t-S.lastEdge<15;
  if(cycleBest>=req||honest){S.held++;if(S.held>=3){S.done=true;S.flex=Math.min(1,S.flex+0.06);S.doneP[p.id]=(S.doneP[p.id]||0)+1;save();
   const end=S.mode==='pose'?' '+gd().done:' Namaste.';
@@ -581,14 +587,14 @@ document.addEventListener('visibilitychange',awake);
 function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flow=m!=='free',cm=m==='welcome'||m==='reflect'||m==='close'||m==='gone',quiet=cm||m==='enter'||m==='leave';
  if(m!=='enter'&&m!=='leave'&&m!=='gone'&&(S.depth<1||S.fa<1)){enterEnd();if(S.mode!=='free')S.cur=cp(SEAT)}$('skip').hidden=m!=='enter';
  $('tag').hidden=m!=='welcome';$('poses').classList.toggle('hide',flow);$('sub').classList.toggle('hide',flow);$('steps').classList.toggle('hide',!flow);
- document.querySelector('.guide').classList.toggle('fade',quiet);document.querySelector('.meter').classList.toggle('fade',quiet);document.querySelector('.bar').classList.toggle('rest',quiet);document.querySelector('.bar').classList.toggle('hands',m==='pose'||m==='free');document.querySelector('.bar').classList.toggle('off',m==='pose');$('cv').parentNode.classList.toggle('posing',m==='pose');
+ document.querySelector('.guide').classList.toggle('fade',quiet);document.querySelector('.meter').classList.toggle('fade',quiet);document.querySelector('.bar').classList.toggle('rest',quiet);document.querySelector('.bar').classList.toggle('hands',m==='pose'||m==='free');document.querySelector('.bar').classList.toggle('off',m==='pose');$('cv').parentNode.classList.toggle('posing',m==='pose');$('cv').parentNode.classList.toggle('freeing',m==='free');
  if(m==='enter')S.inNeed=true;
  S.thoughts.forEach(t=>{t.el.style.transition='opacity .6s';t.el.style.opacity=0;setTimeout(()=>t.el.remove(),650)});S.thoughts=[];
  if(!cm)cardOut();steps();$('say').textContent='';const p=POSES[S.flowPose];
  $('gav').innerHTML=av(gd(),30);$('gav').title='Your guide, '+gd().name;
  if(m==='welcome'||m==='pose')S.closing=false;
  if(m==='welcome'){S.flowPose=S.days%POSES.length;S.gift='';S.goal=cp(SEAT);if((S.guide==null&&S.days>0)||weekDone())picker();else welcome()}
- if(m==='breathe'){S.t0=S.t;S.breaths=0;S.phase=0;S.pt=0;S.inh=false;S.goal=cp(SEAT)}
+ if(m==='breathe'){S.t0=S.t;S.breaths=0;S.phase=0;S.pt=0;S.inh=false;S.goal=cp(SEAT);if(!S.closing&&POSES[S.flowPose].floor)setTimeout(floorSession,700)}
  if(m==='pose'){S.pose=S.flowPose;arrive();cycleBest=0;S.intro=0;more(false);chips();if(POSES[S.pose].floor)setTimeout(floorPose,900)}
  if(m==='reflect'){S.goal=cp(BOW);card.innerHTML='<h2>One small thank-you</h2><p class="q">'+PROMPTS[S.days%PROMPTS.length]+'</p><div class="row"><input id="gin" maxlength="120" placeholder="A few words is plenty" aria-label="Something you are grateful for"></div>'+
    '<p>Saved only on this device.</p><div class="acts"><button class="primary" data-act="keep">Keep it</button><button class="link" data-act="close">Skip</button></div>';setTimeout(()=>$('gin')&&$('gin').focus({preventScroll:true}),50)}
@@ -598,9 +604,13 @@ function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flo
    (S.grat.length>1?'<details><summary>Your thank-yous</summary><ul>'+S.grat.slice(0,10).map(g=>'<li>'+esc(g.t)+'</li>').join('')+'</ul></details>':'')}
  if(m==='leave')leaveStart();
  if(m==='gone')card.innerHTML='<h2>Until tomorrow</h2><div class="ghead" style="justify-content:center">'+av(gd(),40)+'<p>'+gd().bye+'</p></div><p>Day '+S.days+' is done. The mat is rolled up and waiting.</p><div class="acts"><button class="link" data-act="enter">Come back in</button></div>';
- if(m==='free'){standTall();chips()}}
+ if(m==='free'){if(POSES[S.pose].floor)S.pose=0;standTall();chips()}}
 const weekDone=()=>S.gDays>=7&&S.last!==today();
 // A floor pose is shaped on its own side-view screen (the phone on its side), then the practice goes on as usual.
+// On a floor day the phone turns once: three breaths kneeling, the pose, three breaths to rest, then back upright to reflect.
+function floorSession(){const p=POSES[S.flowPose];if(S.mode!=='breathe'||!p.floor||!window.beamFloor||S.floorOn)return;S.pose=S.flowPose;S.floorOn=true;
+ window.beamFloor.open({flow:true,session:true,ph:PATS[S.pat].ph,done:ok=>{S.floorOn=false;if(S.mode!=='breathe')return;
+  if(ok){S.doneP[p.id]=(S.doneP[p.id]||0)+1;S.flex=Math.min(1,S.flex+0.06);save()}S.closing=true;go('reflect')}})}
 function floorPose(){const p=POSES[S.pose];if(S.mode!=='pose'||!p.floor||!window.beamFloor)return;
  window.beamFloor.open({flow:true,done:ok=>{if(S.mode!=='pose')return;if(ok){S.doneP[p.id]=(S.doneP[p.id]||0)+1;S.flex=Math.min(1,S.flex+0.06);save()}
   S.done=true;S.doneMsg=ok?'You found '+p.name+'.':'That is your '+p.name+' for today.';sit()}})}
@@ -658,6 +668,7 @@ const thumbCache={};
 function poseStep(view){const i=view??S.flowPose,p=POSES[i],other=i!==S.flowPose,n=S.doneP[p.id]||0;
  card.innerHTML='<h2>'+(other?p.name:'Today\'s pose')+'</h2>'+thumb(p.t,88)+'<p class="q">'+p.name+' <span class="skt">'+p.skt+'</span></p>'+
   '<p>'+p.info[0]+' '+(n?'You have practiced it '+(n===1?'once':n+' times')+'.':'')+(p.floor?' You\'ll turn your phone on its side for this one.':'')+'</p>'+
+  '<div class="pinfo"><p><b>'+gd().name+':</b> &ldquo;'+gd().pose[p.id]+'&rdquo;</p><p><b>'+p.skt+':</b> '+p.mean+'.</p><p><b>How:</b> '+p.cue+'</p><ul>'+p.info.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'+
   '<div class="acts">'+(other?'<button class="primary" data-act="swap" data-i="'+i+'">Practice this today</button><button class="link" data-act="today">Back to today\'s pose</button>':'<button class="primary" data-act="breathe">Begin</button><button class="link" data-act="bstep">Back</button>')+'</div>'+
   '<div class="plib"><p class="q">Your poses</p><div class="plist" role="group" aria-label="Your poses">'+POSES.map((q,j)=>{const c=S.doneP[q.id]||0,today=j===S.flowPose;
    return '<button class="pv" data-pv="'+j+'" aria-pressed="'+(j===i)+'">'+thumb(q.t,34)+q.name+'<small>'+(today?'Today':c?'Done '+c+'×':'New')+'</small></button>'}).join('')+'</div></div>'}
@@ -694,7 +705,7 @@ const ang=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
 // Angles for the torso and head are kept in one unbroken range: -90° is straight up, -180° is forward
 // (the figure faces left), and below -180° tips toward the floor.
 const norm=a=>{while(a>Math.PI/2)a-=2*Math.PI;while(a<=-1.5*Math.PI)a+=2*Math.PI;return a};
-let opts=null,el,cv,ctx,raf=0,rot=false,LW=0,LH=0,G=null,F=null;
+let opts=null,sess=false,el,cv,ctx,raf=0,rot=false,LW=0,LH=0,G=null,F=null;
 const LINES={
  pre:'A common start: hips hovering above the heels, head held up, hands resting on the thighs.',
  cue:'Kneel, then let your hips sink back toward your heels and your forehead rest on the mat. Arms long in front of you.',
@@ -703,29 +714,45 @@ const LINES={
  hand:'Reach your arms long in front of you, palms on the mat.',
  edge:'Your hips will settle closer to your heels with each breath out.',
  near:'Nearly there. Let each breath out soften you a little further.',
- rest:'Rest here. Breathe into the back of your body and feel it rise.'};
+ rest:'Rest here. Breathe into the back of your body and feel it rise.',
+ sit:'Kneel and sit back on your heels, or on a cushion. Hands rest on your thighs; let your spine grow tall.',
+ sit2:'Follow the light. Three slow breaths before the pose.',
+ back:'Rise slowly back to sitting on your heels. Three slow breaths to close.',
+ back2:'Notice how you feel now.'};
+const PHW=['Breathe in','Hold','Breathe out','Rest'];
 
 function open(o){
- if(el)return;opts=o&&o.flow?o:null;
+ if(el)return;opts=o&&o.flow?o:null;sess=!!(opts&&opts.session);
  el=document.createElement('div');el.id='fl';el.setAttribute('role','dialog');el.setAttribute('aria-label',"Floor test: Child's pose");
  el.innerHTML='<div id="flin"><canvas id="flcv" aria-label="Figure kneeling on a mat, to shape into Child\'s pose"></canvas>'+
   '<div class="fltop"><div class="flg"><b>Child\'s pose</b> <span class="skt">Balasana</span><p id="flsay"></p></div>'+
   '<div class="flr"><button class="link" id="flx">'+(opts?'Skip this pose':'Leave the test')+'</button><strong id="flw">Finding it</strong></div></div>'+
-  '<div class="flbr"><strong id="flph">Breathe in</strong><span id="flsy">Breathe in with the light</span></div>'+
+  '<div class="flbr"><span class="flglow" id="flglow"></span><strong id="flph">Breathe in</strong><span id="flsy">Breathe in with the light</span></div>'+
   '<button class="primary" id="flup" hidden>Come back up</button></div>'+
   '<div id="flturn">Turn your phone on its side</div>';
  document.body.appendChild(el);cv=$('flcv');ctx=cv.getContext('2d');
- $('flx').onclick=()=>close(F.done);$('flup').onclick=()=>close(true);
- F={f:0.32,fG:0.32,th:-112*D,hdG:null,hdLock:null,haG:null,maxF:0.84,t:0,phase:0,pt:0,drag:null,warm:0,s:0,good:0,done:false,say:'pre',sayT:0,outs:0,lv:0};
+ $('flx').onclick=()=>sess?skip():close(F.done);$('flup').onclick=()=>sess?toRest(true):close(true);
+ F={f:0.32,fG:0.32,th:-112*D,hdG:null,hdLock:null,haG:null,maxF:0.84,t:0,phase:0,pt:0,bp:0,ph:(opts&&opts.ph)||[4,0,6,0],breaths:0,drag:null,warm:0,s:0,good:0,done:false,say:'pre',sayT:0,outs:0,lv:0,stage:'pose',ok:false};
  lay();
  // Start: the mistake. Hips lifted, head up, hands resting on the thighs.
  const p=solve(true);F.hdG=add(p.S,dir(-100*D),0.5*G.u);F.haG=add(p.H,[p.K[0]-p.H[0],p.K[1]-p.H[1]],0.8);F.haG[1]-=0.14*G.u;
  target();
+ if(sess)toSeat('breathe');
  cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',move);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  addEventListener('resize',relay);
  setTimeout(()=>{const t=$('flturn');if(t)t.style.opacity=0},4000);
  let last=performance.now();const loop=now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;step(dt);draw(now/1000);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
 }
+// Session stages. Seated: hips on the heels, spine tall, head up, hands on the thighs; no rings to drag.
+function seatGoals(){const u=G.u,L=legs(),H=hipAt(L,0.97);return{f:0.97,hd:[H[0]-0.05*u,H[1]-2.3*u],ha:[H[0]+(L.K[0]-H[0])*0.55,H[1]+(L.K[1]-H[1])*0.55-0.16*u]}}
+function toSeat(stage){const g=seatGoals();F.stage=stage;F.breaths=0;F.fG=g.f;F.hdTo=g.hd;F.haTo=g.ha;F.drag=null;F.t=0;F.say=stage==='breathe'?'sit':'back';F.sayT=0;
+ if(stage==='breathe'){F.f=g.f;F.hdG=g.hd.slice();F.haG=g.ha.slice();F.th=-90*D}
+ $('flx').textContent=stage==='breathe'?'Skip to the pose':'Finish';$('flup').hidden=true;$('flw').textContent='1 of 3 breaths'}
+function toPose(){const u=G.u;F.stage='pose';F.t=0;F.good=0;F.done=false;F.say='pre';F.sayT=0;F.fG=0.32;
+ const H=hipAt(legs(),0.32),L=legs();F.hdTo=[H[0]-0.35*u,H[1]-2.2*u];F.haTo=[H[0]+(L.K[0]-H[0])*0.8,H[1]+(L.K[1]-H[1])*0.8-0.14*u];
+ $('flx').textContent='Skip this pose';$('flw').textContent='Finding it'}
+function toRest(ok){F.ok=F.ok||!!ok;toSeat('rest')}
+function skip(){if(F.stage==='breathe')toPose();else if(F.stage==='pose')toRest(F.done);else close(F.ok)}
 function close(ok){cancelAnimationFrame(raf);removeEventListener('resize',relay);if(el)el.remove();el=null;const o=opts;opts=null;if(o)o.done(!!ok)}
 // A small side-view picture of the finished pose, for the pose list.
 function thumb(h){const d=devicePixelRatio||1,u=h/1.15,w=Math.round(3.9*u),keep=[ctx,G,F,LW,LH],c=document.createElement('canvas');c.width=Math.round(w*d);c.height=Math.round(h*d);
@@ -745,7 +772,7 @@ function lay(){
  const u=Math.min(120,LW/5.4,(LH-100)/3.4),fy=LH-Math.max(44,LH*0.12);
  const old=G;G={u,fy,ax:LW/2+0.95*u};
  // Goals scale with the screen, so a turn of the phone keeps the pose.
- if(old&&F.hdG){const m=p=>[(p[0]-old.ax)/old.u*u+G.ax,(p[1]-old.fy)/old.u*u+G.fy];F.hdG=m(F.hdG);F.haG=m(F.haG)}
+ if(old&&F.hdG){const m=p=>[(p[0]-old.ax)/old.u*u+G.ax,(p[1]-old.fy)/old.u*u+G.fy];F.hdG=m(F.hdG);F.haG=m(F.haG);if(F.hdTo){F.hdTo=m(F.hdTo);F.haTo=m(F.haTo)}}
 }
 // Fixed points: knees and shins on the mat, tops of the feet flat behind.
 function legs(){const u=G.u,A=[G.ax,G.fy-0.09*u],K=[G.ax-u,G.fy-0.11*u],toe=[G.ax+0.5*u,G.fy-0.05*u];
@@ -780,10 +807,20 @@ function target(){const u=G.u,keep={f:F.f,th:F.th,hdG:F.hdG,haG:F.haG};
 
 function step(dt){
  const u=G.u;F.t+=dt;
- // Calm breathing: in for 4, out for 6.
- const ph=[4,6];F.pt+=dt;if(F.pt>=ph[F.phase]){F.pt=0;F.phase=1-F.phase;
-  if(F.phase===0){F.outs++;F.maxF=Math.min(1,F.maxF+0.03)}}
- const x=F.pt/ph[F.phase];F.lv=F.phase===0?0.5-0.5*Math.cos(Math.PI*x):0.5+0.5*Math.cos(Math.PI*x);
+ // Breathing follows the pattern chosen in the app (Calm by default). Each full breath is counted.
+ const ph=F.ph;F.pt+=dt;let gd=0;while(F.pt>=ph[F.bp]&&gd++<8){F.pt-=ph[F.bp];const prev=F.bp;F.bp=(F.bp+1)%4;
+  if(prev>=2&&F.bp===0){F.outs++;F.breaths++;F.maxF=Math.min(1,F.maxF+0.03)}}
+ const x=ph[F.bp]?F.pt/ph[F.bp]:1;F.lv=F.bp===0?0.5-0.5*Math.cos(Math.PI*x):F.bp===1?1:F.bp===2?0.5+0.5*Math.cos(Math.PI*x):0;F.phase=F.bp===2?1:0;
+ const gl=$('flglow');if(gl)gl.style.setProperty('--lv',F.lv.toFixed(3));
+ // Goals glide between the seated shape and the pose, so nothing jumps.
+ if(F.hdTo){const k=Math.min(1,dt*2.2);F.hdG=[F.hdG[0]+(F.hdTo[0]-F.hdG[0])*k,F.hdG[1]+(F.hdTo[1]-F.hdG[1])*k];F.haG=[F.haG[0]+(F.haTo[0]-F.haG[0])*k,F.haG[1]+(F.haTo[1]-F.haG[1])*k];
+  if(Math.hypot(F.hdTo[0]-F.hdG[0],F.hdTo[1]-F.hdG[1])<1&&Math.hypot(F.haTo[0]-F.haG[0],F.haTo[1]-F.haG[1])<1&&F.stage==='pose')F.hdTo=F.haTo=null}
+ if(F.stage!=='pose'){const fG=F.fG;F.f+=(fG-F.f)*Math.min(1,dt*1.5);if(F.haG[1]>G.fy-0.2*u&&!F.haTo)F.haG[1]=G.fy-0.06*u;F.p=solve(false);F.lastH=F.p.H;
+  const left=Math.ceil((ph[F.bp]||0)-F.pt);$('flph').textContent=PHW[F.bp]+(ph[F.bp]?' · '+left:'');$('flsy').textContent=F.bp<2?'Breathe in with the light':'Let it all go';
+  $('flw').textContent=Math.min(3,F.breaths+1)+' of 3 breaths';
+  const want=F.t<6?(F.stage==='breathe'?'sit':'back'):(F.stage==='breathe'?'sit2':'back2');if(want!==F.say){F.say=want}const sy=$('flsay');if(sy.textContent!==LINES[F.say])sy.textContent=LINES[F.say];
+  if(F.breaths>=3&&!F.nextAt)F.nextAt=F.t+0.4;if(F.nextAt&&F.t>=F.nextAt){F.nextAt=0;if(F.stage==='breathe')toPose();else close(F.ok)}
+  return}
  // Hips ease toward where they were placed, never past today's edge. On the breath out they settle.
  const goal=Math.min(F.fG,F.maxF);F.f+=(goal-F.f)*Math.min(1,dt*(F.drag?12:F.phase===1?2.2:3));
  // Planted hands stay on the mat.
@@ -797,19 +834,19 @@ function step(dt){
  const s=F.s;F.warm+=(clamp((s-0.45)/(0.82-0.45),0,1)-F.warm)*0.08;
  $('flw').textContent=s>=0.82?'In the pose':s>=0.45?'Getting close':'Finding it';
  if(s>=0.82)F.good+=dt;else F.good=Math.max(0,F.good-dt*0.5);
- if(!F.done&&F.good>8){F.done=true;$('flup').hidden=false}
+ if(!F.done&&F.good>8){F.done=true;F.ok=true;$('flup').hidden=false;if(sess)$('flup').textContent='Rest'}
  // What the guide says: the mistake first, then the cue, then whatever is furthest off.
  let say=F.say;if(F.done)say='rest';else if(F.t<5)say='pre';else if(F.t<11)say='cue';
  else if(s>=0.82)say='near';else if(F.fG>F.maxF+0.04&&F.drag&&F.drag.k==='hip')say='edge';
  else{const w=[[Math.abs(dF)*1.3,'hip'],[Math.hypot(dT,dH),'head'],[dA*0.8,'hand']].sort((a,b)=>b[0]-a[0]);say=w[0][1]}
  if(say!==F.say&&F.t-F.sayT>2.5){F.say=say;F.sayT=F.t}
  const sy=$('flsay');if(sy.textContent!==LINES[F.say])sy.textContent=LINES[F.say];
- $('flph').textContent=F.phase?'Breathe out':'Breathe in';
+ {const left=Math.ceil((ph[F.bp]||0)-F.pt);$('flph').textContent=PHW[F.bp]+(ph[F.bp]?' · '+left:'')}
  $('flsy').textContent=F.done?'Breathe into your back':F.phase?'Let your hips sink back':'Breathe in with the light';
 }
 
 function local(e){return rot?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY]}
-function down(e){const q=local(e),p=F.p,u=G.u,rings=[['hip',p.H],['head',p.hd],['hand',p.ha]];
+function down(e){if(F.stage!=='pose')return;const q=local(e),p=F.p,u=G.u,rings=[['hip',p.H],['head',p.hd],['hand',p.ha]];
  let best=null,bd=Math.max(34,0.5*u);rings.forEach(r=>{const d=dist(q,r[1])+(r[0]==='hand'?8:0);if(d<bd){bd=d;best=r}});
  if(!best)return;F.drag={k:best[0],dx:best[1][0]-q[0],dy:best[1][1]-q[1]};cv.setPointerCapture(e.pointerId);e.preventDefault()}
 function move(e){if(!F.drag)return;const q=local(e),u=G.u,pt=[q[0]+F.drag.dx,q[1]+F.drag.dy],k=F.drag.k;
@@ -845,7 +882,7 @@ function figure(p,lv){const u=G.u,fL=new Path2D(),fS=new Path2D(),nL=new Path2D(
  const nose=add(add(hd,dir(p.ps-90*D),0.2*u),dir(p.ps),0.04*u);hdP.moveTo(nose[0]+0.05*u,nose[1]);hdP.arc(nose[0],nose[1],0.05*u,0,7);
  limb(nS,p.sh,p.E,0.1,0.105,0.062);limb(nS,p.E,p.ha,0.062,0.075,0.045);nS.moveTo(p.ha[0]+0.078*u,p.ha[1]);nS.arc(p.ha[0],p.ha[1],0.078*u,0,7);
  const grad=(a,b)=>{const g=ctx.createLinearGradient(0,G.fy-3*u,0,G.fy);g.addColorStop(0,a);g.addColorStop(1,b);return g};
- window.beamDress(ctx,[fL,fS],[nL,tor,hdP,nS],[BT.legs,BT.bodyF],[BT.legs,BT.top,BT.bodyN,BT.bodyN],grad,EDGE,lv)}
+ window.beamDress(ctx,[fL,fS],[nL,tor,hdP,nS],[BT.legs,BT.bodyF],[BT.legs,BT.top,BT.bodyN,BT.bodyN],grad,BT.edge,lv)}
 function ghost(p,w){const c='rgba('+mixc(BT.ghost,BT.glow,w)+','+(0.32+0.38*w).toFixed(2)+')';
  ctx.save();ctx.setLineDash([6,7]);ctx.strokeStyle=c;ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();
  [[p.toe,p.A,p.K,p.H,p.S,p.nb],[p.sh,p.E,p.ha]].forEach(s=>{ctx.moveTo(s[0][0],s[0][1]);s.slice(1).forEach(q=>ctx.lineTo(q[0],q[1]))});ctx.stroke();
@@ -859,9 +896,9 @@ function draw(now){const u=G.u,p=F.p;if(!p)return;
  // A soft glow around the body that swells on the breath in.
  const cx=(p.H[0]+p.S[0])/2,cy=(p.H[1]+p.S[1])/2,r=u*(1.9+0.9*F.lv),a=ctx.createRadialGradient(cx,cy,u*0.3,cx,cy,r);
  a.addColorStop(0,'rgba('+BT.glow+','+(0.12+0.2*F.lv)+')');a.addColorStop(1,'rgba('+BT.glow+',0)');ctx.fillStyle=a;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
- if(!F.done)ghost(F.T.pose,F.warm);
+ if(!F.done&&F.stage==='pose')ghost(F.T.pose,F.warm);
  figure(p,F.lv);
- if(!F.done)[['hip',p.H,13],['head',p.hd,11],['hand',p.ha,11]].forEach(([k,q,r0])=>{const on=F.drag&&F.drag.k===k,r=(on?17:r0)+Math.sin(now*3+q[0])*1.5;
+ if(!F.done&&F.stage==='pose')[['hip',p.H,13],['head',p.hd,11],['hand',p.ha,11]].forEach(([k,q,r0])=>{const on=F.drag&&F.drag.k===k,r=(on?17:r0)+Math.sin(now*3+q[0])*1.5;
   ctx.strokeStyle=on?BT.gold:'rgba('+BT.glow+',.75)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.stroke()})}
 
 const btn=$('floortest');if(btn)btn.addEventListener('click',()=>open());
