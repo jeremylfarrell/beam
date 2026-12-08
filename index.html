@@ -286,12 +286,31 @@ function score(){const p=POSES[S.pose],a=fk(disp(),S.shift),g=fk(p.t,restShift(p
 function cap(a,b,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
 function body(b,ghost,lv){const u=G.u;ctx.lineCap='round';ctx.lineJoin='round';
  if(ghost){ctx.setLineDash([6,7]);const c='rgba(243,239,250,.32)';[[b.hL,b.kL],[b.kL,b.fL],[b.hR,b.kR],[b.kR,b.fR],[b.P,b.C],[b.sL,b.eL],[b.eL,b.haL],[b.sR,b.eR],[b.eR,b.haR],[b.hL,b.hR],[b.sL,b.sR]].forEach(s=>cap(s[0],s[1],2,c));ctx.setLineDash([]);ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.head[0],b.head[1],G.hr,0,7);ctx.stroke();return}
- const back='#c4b9e2',front='#ece7f8',edge='#6d6196';
- const segs=[[b.hL,b.kL,0.22,back],[b.kL,b.fL,0.18,back],[b.fL,[b.fL[0]-0.16*u,b.fL[1]+0.02*u],0.12,back],[b.sL,b.eL,0.16,back],[b.eL,b.haL,0.13,back],
-  [b.hL,b.hR,0.3,front],[b.P,b.C,0.34,front],[b.sL,b.sR,0.24,front],[b.hR,b.kR,0.22,front],[b.kR,b.fR,0.18,front],[b.fR,[b.fR[0]+0.16*u,b.fR[1]+0.02*u],0.12,front],[b.sR,b.eR,0.16,front],[b.eR,b.haR,0.13,front]];
- ctx.save();ctx.shadowColor='rgba(255,213,138,'+(0.3+0.4*lv)+')';ctx.shadowBlur=6+20*lv;
- segs.forEach(s=>cap(s[0],s[1],s[2]*u+3,edge));ctx.fillStyle=edge;ctx.beginPath();ctx.arc(b.head[0],b.head[1],G.hr+1.5,0,7);ctx.fill();ctx.restore();
- segs.forEach(s=>cap(s[0],s[1],s[2]*u,s[3]));ctx.fillStyle=front;ctx.beginPath();ctx.arc(b.head[0],b.head[1],G.hr,0,7);ctx.fill()}
+ const edge='rgba(104,92,150,.8)';
+ // A soft body: tapered limbs with a little calf and forearm, a torso with a waist, rounded hips,
+ // a neck, an oval head, small hands and feet. Joints are the same points as before, so posing is unchanged.
+ const L=b.L,up=[Math.sin(L),-Math.cos(L)],rt=[Math.cos(L),Math.sin(L)],ch=1+0.05*(lv||0);
+ const at=(p,du,dr)=>[p[0]+(up[0]*du+rt[0]*dr*ch)*u,p[1]+(up[1]*du+rt[1]*dr*ch)*u];
+ const limb=(pt,A,B,r0,rm,r1)=>{const dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,N=10,l=[],r=[];
+  for(let i=0;i<=N;i++){const t=i/N,rad=((1-t)*(1-t)*r0+2*t*(1-t)*rm+t*t*r1)*u,x=A[0]+dx*t,y=A[1]+dy*t;l.push([x+nx*rad,y+ny*rad]);r.push([x-nx*rad,y-ny*rad])}
+  pt.moveTo(r[0][0],r[0][1]);r.forEach(p=>pt.lineTo(p[0],p[1]));l.reverse().forEach(p=>pt.lineTo(p[0],p[1]));pt.closePath();
+  pt.moveTo(A[0]+r0*u,A[1]);pt.arc(A[0],A[1],r0*u,0,7);pt.moveTo(B[0]+r1*u,B[1]);pt.arc(B[0],B[1],r1*u,0,7)};
+ const side=(pt,s)=>{const L_=s<0,h=L_?b.hL:b.hR,k=L_?b.kL:b.kR,f=L_?b.fL:b.fR,sh=L_?b.sL:b.sR,e=L_?b.eL:b.eR,ha=L_?b.haL:b.haR,toe=[f[0]+s*0.17*u,f[1]+0.035*u];
+  limb(pt,h,k,0.15,0.14,0.085);limb(pt,k,f,0.085,0.11,0.05);limb(pt,f,toe,0.055,0.065,0.04);
+  pt.moveTo(sh[0]+0.115*u,sh[1]);pt.arc(sh[0],sh[1],0.115*u,0,7);limb(pt,sh,e,0.1,0.105,0.062);limb(pt,e,ha,0.062,0.075,0.042);pt.moveTo(ha[0]+0.072*u,ha[1]);pt.arc(ha[0],ha[1],0.072*u,0,7)};
+ const backP=new Path2D(),frontP=new Path2D();side(backP,-1);side(frontP,1);
+ // pelvis stays level; the torso turns with the lean
+ frontP.moveTo(b.P[0]+0.31*u,b.P[1]+0.01*u);frontP.ellipse(b.P[0],b.P[1]+0.01*u,0.31*u,0.17*u,0,0,7);
+ const C=b.C,P=b.P,nR=at(C,0.07,0.08),nL=at(C,0.07,-0.08);frontP.moveTo(nR[0],nR[1]);
+ const q=(c,e)=>{const cc=c,ee=e;frontP.quadraticCurveTo(cc[0],cc[1],ee[0],ee[1])};
+ q(at(C,0.04,0.25),at(C,-0.06,0.38));q(at(C,-0.5,0.33),at(P,0.5,0.215));q(at(P,0.24,0.2),at(P,-0.04,0.26));
+ frontP.lineTo(...at(P,-0.04,-0.25));q(at(P,0.24,-0.2),at(P,0.5,-0.215));q(at(C,-0.5,-0.33),at(C,-0.06,-0.38));q(at(C,0.04,-0.25),nL);frontP.closePath();
+ limb(frontP,at(C,-0.05,0),at(C,0.2,0),0.075,0.068,0.07);
+ const hd=b.head;frontP.moveTo(hd[0]+0.23*u,hd[1]);frontP.ellipse(hd[0],hd[1]-0.01*u,0.215*u,0.255*u,L,0,7);
+ const top=hd[1]-0.3*u,bot=Math.max(b.fL[1],b.fR[1])+0.05*u,grad=(a,c)=>{const g=ctx.createLinearGradient(0,top,0,bot);g.addColorStop(0,a);g.addColorStop(1,c);return g};
+ ctx.lineJoin='round';ctx.save();ctx.shadowColor='rgba(255,213,138,'+(0.3+0.4*lv)+')';ctx.shadowBlur=6+20*lv;ctx.strokeStyle=edge;ctx.lineWidth=3;ctx.stroke(backP);ctx.stroke(frontP);ctx.restore();
+ ctx.fillStyle=grad('#cfc6ea','#b3a8d6');ctx.fill(backP);
+ ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.stroke(frontP);ctx.fillStyle=grad('#f5f2fc','#ddd6f0');ctx.fill(frontP)}
 function scene(lv){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#232846');g.addColorStop(0.75,'#30264a');g.addColorStop(1,'#1c1830');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  const lamp=ctx.createRadialGradient(W*0.86,H*0.12,0,W*0.86,H*0.12,H*0.7);lamp.addColorStop(0,'rgba(255,213,138,.16)');lamp.addColorStop(1,'rgba(255,213,138,0)');ctx.fillStyle=lamp;ctx.fillRect(0,0,W,H);
  ctx.fillStyle='#1a1630';ctx.fillRect(0,G.floor,W,H-G.floor);
