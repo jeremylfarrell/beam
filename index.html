@@ -90,6 +90,12 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 .primary:hover{filter:brightness(1.06)}
 .meter .primary{margin-top:10px;font-size:15px;padding:10px 18px}
 .hide{display:none!important}
+.bar.hands #breath{opacity:0;visibility:hidden;pointer-events:none;width:0;margin-right:-20px}
+#breath{transition:opacity .7s ease,visibility .7s,width .7s ease,margin .7s ease}
+.tip{position:absolute;z-index:4;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 16px;font-size:14px;white-space:nowrap;max-width:calc(100% - 24px);animation:soft .8s ease both}
+.tip .link{padding:6px 8px}
+.tip[hidden]{display:none}
+@media(max-width:600px){.tip{bottom:40px;white-space:normal;text-align:left}}
 .guide,.meter,#breath,.phase,.pat{transition:opacity .7s ease,visibility .7s}
 .fade,.bar.rest #breath,.bar.rest .phase,.bar.rest .pat{opacity:0;visibility:hidden;pointer-events:none}
 .say{transition:opacity .25s ease}
@@ -139,6 +145,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
   <div class="meter"><strong id="score">0%</strong>close to the pose<br><span id="held"></span><br><button class="ghostbtn stand" id="stand">Stand tall</button><br><button class="primary" id="next" hidden>Come to sit</button></div>
   <div class="card" id="card" hidden></div>
   <button class="link skip" id="skip" hidden>Skip</button>
+  <div class="tip" id="tip" hidden><span>Drag a gold ring toward the faint outline.</span><button class="link" id="tipok">Got it</button></div>
   <button class="mantra" id="mantra" aria-label="Your mantra. Tap to change it.">I am here</button>
   <div class="mpanel" id="mpanel" hidden>
     <h2>Your mantra</h2>
@@ -157,6 +164,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
   <details><summary>Testing controls</summary>
     <div class="test">
       <label for="flex">Practice so far <input id="flex" type="range" min="0" max="1" step="0.01"> <span id="flexv"></span></label>
+      <label><input type="checkbox" id="pct"> Show closeness as a number</label>
       <span id="openv"></span> <span id="focusv"></span>
     </div>
   </details>
@@ -190,8 +198,8 @@ const S={pose:hot.pose??saved.pose??1,pat:hot.pat??saved.pat??0,flex:hot.flex??s
  focus:0.55,mantra:hot.mantra??saved.mantra??'I am here',mine:hot.mine??saved.mine??[],thoughts:[],
  drag:null,ptr:null,edge:null,lastEdge:-99,cycleOk:false,held:0,done:false,seen:{},
  mode:'welcome',mt:0,breaths:0,days:hot.days??saved.days??0,last:hot.last??saved.last??'',grat:hot.grat??saved.grat??[],flowPose:0,t0:0,nextAt:0,gift:'',guide:hot.guide??saved.guide??null,gDays:hot.gDays??saved.gDays??0,
- doneP:hot.doneP??saved.doneP??{},ox:0,depth:1,fa:1,matF:1,doorO:0,doorA:0,shoes:null,mVis:0};
-const keep=()=>({pose:S.pose,pat:S.pat,flex:S.flex,mantra:S.mantra,mine:S.mine,days:S.days,last:S.last,grat:S.grat,guide:S.guide,gDays:S.gDays,doneP:S.doneP});
+ doneP:hot.doneP??saved.doneP??{},tut:hot.tut??saved.tut??false,pct:false,warm:0,ox:0,depth:1,fa:1,matF:1,doorO:0,doorA:0,shoes:null,mVis:0};
+const keep=()=>({pose:S.pose,pat:S.pat,flex:S.flex,mantra:S.mantra,mine:S.mine,days:S.days,last:S.last,grat:S.grat,guide:S.guide,gDays:S.gDays,doneP:S.doneP,tut:S.tut});
 const cp=o=>JSON.parse(JSON.stringify(o));
 const SEAT={aL:[10,-14],aR:[10,-14],gL:[80,165],gR:[80,165],lean:0},BOW={aL:[15,139],aR:[15,139],gL:[80,165],gR:[80,165],lean:0};
 const STEPS=[['breathe','Breathe'],['pose','Pose'],['reflect','Reflect'],['close','Close']];
@@ -285,7 +293,7 @@ function score(){const p=POSES[S.pose],a=fk(disp(),S.shift),g=fk(p.t,restShift(p
  const per=ks.map(k=>Math.max(0,1-Math.hypot(a[k][0]-g[k][0],a[k][1]-g[k][1])/(1.3*G.u)));return{s:per.reduce((x,y)=>x+y,0)/ks.length,per,g}}
 function cap(a,b,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
 function body(b,ghost,lv){const u=G.u;ctx.lineCap='round';ctx.lineJoin='round';
- if(ghost){ctx.setLineDash([6,7]);const c='rgba(243,239,250,.32)';[[b.hL,b.kL],[b.kL,b.fL],[b.hR,b.kR],[b.kR,b.fR],[b.P,b.C],[b.sL,b.eL],[b.eL,b.haL],[b.sR,b.eR],[b.eR,b.haR],[b.hL,b.hR],[b.sL,b.sR]].forEach(s=>cap(s[0],s[1],2,c));ctx.setLineDash([]);ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.head[0],b.head[1],G.hr,0,7);ctx.stroke();return}
+ if(ghost){ctx.setLineDash([6,7]);const w=lv||0,c='rgba('+Math.round(243+12*w)+','+Math.round(239-26*w)+','+Math.round(250-112*w)+','+(0.32+0.38*w).toFixed(2)+')';[[b.hL,b.kL],[b.kL,b.fL],[b.hR,b.kR],[b.kR,b.fR],[b.P,b.C],[b.sL,b.eL],[b.eL,b.haL],[b.sR,b.eR],[b.eR,b.haR],[b.hL,b.hR],[b.sL,b.sR]].forEach(s=>cap(s[0],s[1],2,c));ctx.setLineDash([]);ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.head[0],b.head[1],G.hr,0,7);ctx.stroke();return}
  const edge='rgba(104,92,150,.8)';
  // A soft body: tapered limbs with a little calf and forearm, a torso with a waist, rounded hips,
  // a neck, an oval head, small hands and feet. Joints are the same points as before, so posing is unchanged.
@@ -332,7 +340,8 @@ function aura(b,lv){const cx=(b.head[0]+b.P[0])/2,cy=(b.head[1]+b.P[1]+G.u)/2,r=
  a.addColorStop(0,'rgba(255,213,138,'+(0.14+0.2*lv)+')');a.addColorStop(1,'rgba(255,213,138,0)');ctx.fillStyle=a;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill()}
 function handles(b,now){Object.keys(ENDS).forEach(k=>{const p=b[k],on=S.drag&&S.drag.key===k,r=(on?16:k[0]==='k'||k[0]==='e'?8:11)+Math.sin(now*3+p[0])*1.5;ctx.strokeStyle=on?'#ffd58a':'rgba(255,213,138,.75)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.stroke()})}
 function draw(now,sc){scene(S.level);if(S.shift===null)S.shift=restShift(disp());const lv=live();
- if(lv)body(sc.g,true);const b=fk(disp(),S.shift);
+ // The faint outline warms toward gold as the figure nears the pose.
+ const rq=0.78+0.12*S.flex;S.warm+=(clamp((sc.s-0.45)/(rq-0.45),0,1)-S.warm)*0.08;if(lv)body(sc.g,true,S.warm);const b=fk(disp(),S.shift);
  // Far away (in the doorway) the figure is drawn smaller and higher up, then grows as it walks forward.
  const far=S.depth<0.999||S.fa<0.999;if(far){const s=0.6+0.4*S.depth,fx=G.cx+S.ox,fy=room().dy+(G.floor-room().dy)*S.depth;ctx.save();ctx.globalAlpha=S.fa;ctx.translate(fx,fy);ctx.scale(s,s);ctx.translate(-fx,-G.floor)}
  aura(b,S.level);
@@ -341,6 +350,11 @@ function draw(now,sc){scene(S.level);if(S.shift===null)S.shift=restShift(disp())
  if(S.shoes)S.shoes.forEach(s=>{const f=b[s.side>0?'fR':'fL'];s.foot=f;if(!s.at&&!s.rest)shoe(f[0],f[1],s.side)});
  if(far)ctx.restore();
  if(S.dim>0.01){ctx.fillStyle='rgba(10,8,24,'+(0.5*S.dim).toFixed(3)+')';ctx.fillRect(0,0,W,H)}if(lv&&!S.sitting)handles(b,now);
+ // First-time hint: a soft fingertip slides from the ring furthest from its outline toward it, again and again.
+ if(lv&&!$('tip').hidden&&!S.drag){if(!S.tipKey){const ks=['haL','haR','fL','fR'];S.tipKey=ks.reduce((a,k)=>Math.hypot(b[k][0]-sc.g[k][0],b[k][1]-sc.g[k][1])>Math.hypot(b[a][0]-sc.g[a][0],b[a][1]-sc.g[a][1])?k:a,ks[0])}
+  const k=S.tipKey,A=b[k],T=sc.g[k],ph=(now%2.4)/2.4,f=sm(clamp((ph-0.15)/0.6,0,1))*0.8,x=A[0]+(T[0]-A[0])*f,y=A[1]+(T[1]-A[1])*f,al=Math.min(1,ph/0.12)*Math.min(1,(1-ph)/0.15);
+  ctx.save();ctx.globalAlpha=al;ctx.setLineDash([3,6]);ctx.strokeStyle='rgba(255,213,138,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(A[0]+(T[0]-A[0])*0.8,A[1]+(T[1]-A[1])*0.8);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.shadowColor='rgba(255,213,138,.9)';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();ctx.restore()}
  if(canSit()&&!S.drag){const h=b.head,a=0.35+0.3*Math.sin(now*2.2),y0=h[1]+G.hr+14,y1=y0+0.55*G.u+6*Math.sin(now*2.2);ctx.strokeStyle='rgba(255,213,138,'+a.toFixed(2)+')';ctx.lineWidth=2;ctx.setLineDash([3,6]);
   ctx.beginPath();ctx.moveTo(h[0]+G.hr+18,y0-G.hr);ctx.lineTo(h[0]+G.hr+18,y1);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(h[0]+G.hr+11,y1-8);ctx.lineTo(h[0]+G.hr+18,y1);ctx.lineTo(h[0]+G.hr+25,y1-8);ctx.stroke()}
  if(S.drag&&S.edge&&S.ptr){const p=b[S.drag.key];ctx.setLineDash([3,6]);ctx.strokeStyle='rgba(255,213,138,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(S.ptr[0],S.ptr[1]);ctx.stroke();ctx.setLineDash([])}}
@@ -351,11 +365,12 @@ function breathe(dt){const ph=PATS[S.pat].ph;
  S.pt+=dt;let guard=0;while(S.pt>=ph[S.phase]&&guard++<8){S.pt-=ph[S.phase];const prev=S.phase;S.phase=(S.phase+1)%4;if(prev>=2&&S.phase===0)endCycle()}
  const f=ph[S.phase]?S.pt/ph[S.phase]:1;S.level=S.phase===0?f:S.phase===1?1:S.phase===2?1-f:0;
  if(S.phase===0&&S.pt<dt*1.5&&!S.hold)S.inh=false;if(S.hold&&S.phase<2)S.inh=true;
- const ok=(S.phase<2?S.hold:(!S.hold&&S.inh))?1:0;S.sync+=(ok-S.sync)*Math.min(1,dt*0.8);
+ // While posing, breathing follows the light on its own: no circle to hold, so both hands stay free.
+ const ok=live()?1:(S.phase<2?S.hold:(!S.hold&&S.inh))?1:0;S.sync+=(ok-S.sync)*Math.min(1,dt*0.8);
  if(S.phase===2&&!S.done)S.open=Math.min(1,S.open+dt*0.08*(0.4+0.6*S.sync));
  $('breath').style.setProperty('--p',S.phase===0?f:S.phase===2?1-f:S.phase===1?1:0);
  const left=Math.ceil((ph[S.phase]||0)-S.pt);$('phase').textContent=PHN[S.phase]+(ph[S.phase]?' · '+left:'');
- $('sync').textContent=S.hold&&S.phase>=2?'Let go of the circle to breathe out':!S.hold&&S.phase===0?'Hold the circle while the light grows':S.sync>0.7?'In rhythm with the light':'Follow the light at your own pace'}
+ $('sync').textContent=live()?(S.phase<2?'Breathe in with the light':'Breathe out and let the body soften'):S.hold&&S.phase>=2?'Let go of the circle to breathe out':!S.hold&&S.phase===0?'Hold the circle while the light grows':S.sync>0.7?'In rhythm with the light':'Follow the light at your own pace'}
 const stage=document.querySelector('.stage'),mEl=$('mantra');
 function spawn(text){if(S.thoughts.length>=4)return;const el=document.createElement('span');el.className='thought';el.textContent=text;stage.appendChild(el);
  const w=el.offsetWidth||200,gap=1.7*G.u,lw=G.cx-gap-16-w,rw=W-16-w-(G.cx+gap),side=lw<0&&rw<0?null:lw<0?1:rw<0?0:(Math.random()<0.5?0:1);
@@ -365,7 +380,7 @@ function mind(dt){const quietHands=S.drag?0.5:1,tgt=clamp(0.7*S.sync+0.3*quietHa
  if((live()||S.mode==='breathe')&&Math.random()<dt*(0.03+0.45*(1-S.focus)**2)){const pool=S.mine.length&&Math.random()<0.5?S.mine:CLUTTER;spawn(pool[Math.floor(Math.random()*pool.length)])}
  S.thoughts=S.thoughts.filter(t=>{t.age+=dt*(1+2*S.focus);t.x=clamp(t.x+t.vx*dt,8,Math.max(8,W-t.w-8));const f=t.age/t.life;if(f>=1){t.el.remove();return false}
   const o=t.peak*Math.min(1,t.age/0.8)*Math.min(1,(1-f)*3);t.el.style.opacity=o.toFixed(3);t.el.style.transform='translate('+t.x.toFixed(1)+'px,'+t.y.toFixed(1)+'px)';return true});
- const fo=S.focus,mv=still()||S.mode==='enter'?0:1;S.mVis+=(mv-S.mVis)*Math.min(1,dt*1.5);mEl.style.opacity=(S.mVis*(0.28+0.72*fo)).toFixed(3);mEl.style.pointerEvents=S.mVis<0.3?'none':'';if(S.mVis<0.3)mp.hidden=true;mEl.style.fontWeight=Math.round(300+400*fo);mEl.style.textShadow=fo>0.7?'0 0 '+Math.round(18*(fo-0.7)/0.3)+'px rgba(255,213,138,.6)':'none'}
+ const fo=S.focus,mv=still()||S.mode==='enter'||!$('tip').hidden?0:1;S.mVis+=(mv-S.mVis)*Math.min(1,dt*1.5);mEl.style.opacity=(S.mVis*(0.28+0.72*fo)).toFixed(3);mEl.style.pointerEvents=S.mVis<0.3?'none':'';if(S.mVis<0.3)mp.hidden=true;mEl.style.fontWeight=Math.round(300+400*fo);mEl.style.textShadow=fo>0.7?'0 0 '+Math.round(18*(fo-0.7)/0.3)+'px rgba(255,213,138,.6)':'none'}
 // Opening, about thirteen seconds: the door opens, the figure walks in, slips off its shoes,
 // unrolls the mat, steps onto it and sits. Tap anywhere or Skip to go straight to the welcome.
 const IN={open:[0,1.4],show:[0.9,1.7],walk:[1.6,4.6],shoeR:[4.9,6.0],shoeL:[6.2,7.3],mat:[7.6,9.4],toMat:[9.6,11.2],sit:11.2,close:[11.4,12.6],end:13.4};
@@ -412,9 +427,11 @@ function words(sc){const p=POSES[S.pose];
  if(!S.seen[p.id])return (S.intro||0)<5?gd().pose[p.id]+(p.pre?' '+p.pre:''):'This is '+p.name+'. '+p.cue;if(S.focus<0.35&&!S.drag)return 'A few thoughts are drifting in. Notice them, then come back to the light.';const req=0.78+0.12*S.flex;
  if(sc.s<0.45)return 'Follow the faint outline. '+p.cue;if(sc.s<req)return gd().closer;return 'You are in it. Stay for three easy breaths.'}
 function ui(sc){const p=POSES[S.pose],br=S.mode==='breathe';$('pname').textContent=br?'Easy seat':p.name;$('pskt').textContent=br?'Sukhasana':p.skt;$('revisit').hidden=br;
- $('score').textContent=br?Math.min(3,S.breaths+1)+' of 3':Math.round(sc.s*100)+'%';$('score').nextSibling.textContent=br?'breaths':'close to the pose';$('stand').hidden=br;
+ const rq=0.78+0.12*S.flex,word=sc.s>=rq?'In the pose':sc.s>=0.45?'Getting close':'Finding it';
+ $('score').textContent=br?Math.min(3,S.breaths+1)+' of 3':S.pct?Math.round(sc.s*100)+'%':word;$('score').nextSibling.textContent=br?'breaths':S.pct?'close to the pose':'';$('stand').hidden=br;
  $('held').textContent=br?'':S.done?'Complete for today':S.held?'Breaths held: '+S.held+' of 3':'';
- const nx=$('next');nx.hidden=!canSit();S.wantSay=words(sc);const sy=$('say');
+ const nx=$('next');nx.hidden=!canSit();
+ const tipOn=live()&&!S.tut&&!S.sitting&&!S.done&&S.mt>1.5,tp=$('tip');if(tp.hidden===tipOn){tp.hidden=!tipOn;if(tipOn)S.tipKey=null}S.wantSay=words(sc);const sy=$('say');
  if(S.wantSay!==sy.textContent&&!sayT){if(!sy.textContent)sy.textContent=S.wantSay;else{sy.style.opacity=0;sayT=setTimeout(()=>{sy.textContent=S.wantSay;sy.style.opacity=1;sayT=0},260)}}
  $('flexv').textContent=S.flex<0.2?'first days':S.flex<0.6?'a few weeks':'many weeks';$('openv').textContent='Body opening today: '+Math.round(S.open*100)+'%';$('focusv').textContent='Focus: '+Math.round(S.focus*100)+'%'}
 let last=performance.now(),sayT=0;
@@ -430,7 +447,7 @@ function skipIn(){if(S.mode!=='enter')return;S.inNeed=false;enterEnd();S.cur=cp(
 cv.addEventListener('pointerdown',ev=>{if(S.mode==='enter'){skipIn();return}if(S.shift===null||!live()||S.sitting)return;const p=pos(ev),b=fk(disp(),S.shift);let best=null,bd=Math.max(44,G.u*0.5);
  // Hands, feet and head win over elbows and knees when a touch lands between them.
  Object.keys(ENDS).forEach(k=>{const d=Math.hypot(b[k][0]-p[0],b[k][1]-p[1])*(k[0]==='e'||k[0]==='k'?1.4:1);if(d<bd){bd=d;best=k}});
- if(!best){const now=performance.now();if(now-(S.lastTap||0)<350){standTall();S.lastTap=0}else S.lastTap=now;return}S.drag={key:best};S.ptr=p;cv.setPointerCapture(ev.pointerId);cv.classList.add('drag')});
+ if(!best){const now=performance.now();if(now-(S.lastTap||0)<350){standTall();S.lastTap=0}else S.lastTap=now;return}if(!S.tut){S.tut=true;save()}S.drag={key:best};S.ptr=p;cv.setPointerCapture(ev.pointerId);cv.classList.add('drag')});
 cv.addEventListener('pointermove',ev=>{if(!S.drag)return;S.ptr=pos(ev);const e=solve(S.drag.key,S.ptr);S.edge=e;if(e)S.lastEdge=S.t});
 const up=()=>{if(S.drag)hard();S.drag=null;S.ptr=null;S.edge=null;cv.classList.remove('drag')};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 const bt=$('breath'),hon=v=>{S.hold=v;bt.classList.toggle('on',v)};
@@ -465,12 +482,12 @@ document.addEventListener('visibilitychange',awake);
 function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flow=m!=='free',cm=m==='welcome'||m==='reflect'||m==='close'||m==='gone',quiet=cm||m==='enter'||m==='leave';
  if(m!=='enter'&&m!=='leave'&&m!=='gone'&&(S.depth<1||S.fa<1)){enterEnd();if(S.mode!=='free')S.cur=cp(SEAT)}$('skip').hidden=m!=='enter';
  $('poses').classList.toggle('hide',flow);$('sub').classList.toggle('hide',flow);$('steps').classList.toggle('hide',!flow);
- document.querySelector('.guide').classList.toggle('fade',quiet);document.querySelector('.meter').classList.toggle('fade',quiet);document.querySelector('.bar').classList.toggle('rest',quiet);
+ document.querySelector('.guide').classList.toggle('fade',quiet);document.querySelector('.meter').classList.toggle('fade',quiet);document.querySelector('.bar').classList.toggle('rest',quiet);document.querySelector('.bar').classList.toggle('hands',m==='pose'||m==='free');
  if(m==='enter')S.inNeed=true;
  S.thoughts.forEach(t=>{t.el.style.transition='opacity .6s';t.el.style.opacity=0;setTimeout(()=>t.el.remove(),650)});S.thoughts=[];
  if(!cm)cardOut();steps();$('say').textContent='';const p=POSES[S.flowPose];
  $('gav').innerHTML=av(gd(),30);$('gav').title='Your guide, '+gd().name;
- if(m==='welcome'){S.flowPose=S.days%POSES.length;S.gift='';S.goal=cp(SEAT);if(S.guide==null||weekDone())picker();else welcome()}
+ if(m==='welcome'){S.flowPose=S.days%POSES.length;S.gift='';S.goal=cp(SEAT);if((S.guide==null&&S.days>0)||weekDone())picker();else welcome()}
  if(m==='breathe'){S.t0=S.t;S.breaths=0;S.phase=0;S.pt=0;S.inh=false;S.goal=cp(SEAT)}
  if(m==='pose'){S.pose=S.flowPose;arrive();cycleBest=0;S.intro=0;more(false);chips()}
  if(m==='reflect'){S.goal=cp(BOW);card.innerHTML='<h2>One small thank-you</h2><p class="q">'+PROMPTS[S.days%PROMPTS.length]+'</p><div class="row"><input id="gin" maxlength="120" placeholder="A few words is plenty" aria-label="Something you are grateful for"></div>'+
@@ -517,7 +534,7 @@ function poseStep(view){const i=view??S.flowPose,p=POSES[i],other=i!==S.flowPose
   '<div class="plib"><p class="q">Your poses</p><div class="plist" role="group" aria-label="Your poses">'+POSES.map((q,j)=>{const c=S.doneP[q.id]||0,today=j===S.flowPose;
    return '<button class="pv" data-pv="'+j+'" aria-pressed="'+(j===i)+'"'+(c||today?'':' disabled')+'>'+thumb(q.t,34)+q.name+'<small>'+(today?'Today':c?'Done '+c+'×':'Ahead')+'</small></button>'}).join('')+'</div></div>'}
 function picker(){const wd=S.guide!=null&&weekDone(),cur=S.guide;
- card.innerHTML='<h2>'+(wd?'A new week':'Choose a guide for this week')+'</h2><p>'+(wd?'Your week with '+gd().name+' is complete. Stay together, or meet someone new.':'Each guide talks you through in their own way. You will practice together for a week, then you can stay or switch.')+'</p>'+
+ card.innerHTML='<h2>'+(wd?'A new week':'Choose a guide for this week')+'</h2><p>'+(wd?'Your week with '+gd().name+' is complete. Stay together, or meet someone new.':cur==null?'You met '+gd().name+' on your first day. Each guide talks you through in their own way. Pick one for this week; you can switch after a week.':'Each guide talks you through in their own way. You will practice together for a week, then you can stay or switch.')+'</p>'+
   '<div class="gpick" role="group" aria-label="Guides">'+GUIDES.map((g,i)=>'<button class="gbtn" data-g="'+i+'" aria-pressed="'+(i===cur)+'">'+av(g,48)+'<div><strong>'+(wd&&i===cur?'Stay with '+g.name:g.name)+'</strong><span>'+g.about+'</span></div></button>').join('')+'</div>'+
   (cur!=null&&!wd?'<div class="acts"><button class="link" data-act="back">Back</button></div>':'')}
 function pickGuide(i){if(i!==S.guide||weekDone())S.gDays=0;S.guide=i;save();$('gav').innerHTML=av(gd(),30);$('gav').title='Your guide, '+gd().name;welcome()}
@@ -530,7 +547,7 @@ card.addEventListener('click',ev=>{const mb=ev.target.closest('[data-m]');if(mb)
  const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='keep')keepGift();else if(a==='mstep')mantraStep();else if(a==='pstep')toPose();else if(a==='swap'){S.flowPose=+b.dataset.i;poseStep()}else if(a==='guides')picker();else if(a==='back')welcome();else go(a)});
 card.addEventListener('keydown',ev=>{if(ev.target.id==='gin'&&ev.key==='Enter')keepGift();if(ev.target.id==='wown'&&ev.key==='Enter')toPose()});
 $('next').addEventListener('click',sit);$('daily').addEventListener('click',()=>go('welcome'));
-$('skip').addEventListener('click',skipIn);
+$('skip').addEventListener('click',skipIn);$('tipok').addEventListener('click',()=>{S.tut=true;save()});$('pct').addEventListener('change',e=>{S.pct=e.target.checked});
 chips();S.cur=cp(SEAT);S.goal=cp(SEAT);if(matchMedia('(prefers-reduced-motion: reduce)').matches){S.doorA=0;go('welcome')}else go('enter');requestAnimationFrame(frame);
 try{if('serviceWorker'in navigator&&window.top===window&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
