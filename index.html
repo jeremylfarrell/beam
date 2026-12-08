@@ -31,6 +31,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui
 header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:max(12px,env(safe-area-inset-top)) max(16px,3vw,env(safe-area-inset-right)) 8px max(16px,3vw,env(safe-area-inset-left))}
 h1{font:600 clamp(22px,3vw,30px)/1.05 Lexend,sans-serif;letter-spacing:-.02em;margin:0}
 .sub{color:var(--soft);font-size:14px;margin:2px 0 0}
+.tag{color:var(--soft);font-size:14px;margin:2px 0 0;letter-spacing:.01em;animation:soft .8s ease both}.tag b{color:var(--gold);font-weight:700}.tag[hidden]{display:none}
 .chips{display:flex;gap:6px;overflow-x:auto;margin-left:auto;padding-bottom:2px}
 .chip{flex:none;font:600 14px "Nunito Sans",sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-height:40px;cursor:pointer}
 .chip:hover{border-color:var(--soft)}
@@ -146,7 +147,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 </head>
 <body>
 <header>
-  <div><h1 title="Beam: breath to encourage asana and meditation">Beam</h1><p class="sub" id="sub">Drag the gold rings. Each pose has its own. Breathe out to go deeper. <button class="link" id="daily">Start today's practice</button></p>
+  <div><h1 title="Beam: breath to encourage asana and meditation">Beam</h1><p class="tag" id="tag" hidden><b>B</b>reath to <b>E</b>ncourage <b>A</b>sana and <b>M</b>editation</p><p class="sub" id="sub">Drag the gold rings. Each pose has its own. Breathe out to go deeper. <button class="link" id="daily">Start today's practice</button></p>
     <ol class="steps" id="steps" aria-label="Today's practice"></ol></div>
   <div class="chips" id="poses" role="group" aria-label="Pose"></div>
 </header>
@@ -510,7 +511,7 @@ async function awake(){const want=(S.mode==='breathe'||S.mode==='pose')&&documen
 document.addEventListener('visibilitychange',awake);
 function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flow=m!=='free',cm=m==='welcome'||m==='reflect'||m==='close'||m==='gone',quiet=cm||m==='enter'||m==='leave';
  if(m!=='enter'&&m!=='leave'&&m!=='gone'&&(S.depth<1||S.fa<1)){enterEnd();if(S.mode!=='free')S.cur=cp(SEAT)}$('skip').hidden=m!=='enter';
- $('poses').classList.toggle('hide',flow);$('sub').classList.toggle('hide',flow);$('steps').classList.toggle('hide',!flow);
+ $('tag').hidden=m!=='welcome';$('poses').classList.toggle('hide',flow);$('sub').classList.toggle('hide',flow);$('steps').classList.toggle('hide',!flow);
  document.querySelector('.guide').classList.toggle('fade',quiet);document.querySelector('.meter').classList.toggle('fade',quiet);document.querySelector('.bar').classList.toggle('rest',quiet);document.querySelector('.bar').classList.toggle('hands',m==='pose'||m==='free');document.querySelector('.bar').classList.toggle('off',m==='pose');$('cv').parentNode.classList.toggle('posing',m==='pose');
  if(m==='enter')S.inNeed=true;
  S.thoughts.forEach(t=>{t.el.style.transition='opacity .6s';t.el.style.opacity=0;setTimeout(()=>t.el.remove(),650)});S.thoughts=[];
@@ -532,7 +533,7 @@ function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flo
 const weekDone=()=>S.gDays>=7&&S.last!==today();
 function welcome(){const g=gd(),hr=new Date().getHours(),done=S.last===today(),q=POSES[S.flowPose],n=S.gDays+(done?0:1);
  card.innerHTML='<h2>'+(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+'</h2><div class="ghead">'+av(g,56)+'<p>'+(done?'Back again today? Coming back is always welcome.':g.hello(n,n===1,n===7))+'</p></div>'+
-  '<p>About three minutes: three slow breaths, today\'s pose ('+q.name+'), and one small thank-you.</p><p class="q">How are you arriving today?</p><div class="chips" role="group" aria-label="How you feel">'+
+  '<p>About five minutes: three slow breaths, today\'s pose ('+q.name+'), three breaths to rest, and one small thank-you.</p><p class="q">How are you arriving today?</p><div class="chips" role="group" aria-label="How you feel">'+
   MOODS.map((x,i)=>'<button class="chip" data-m="'+i+'" aria-pressed="false">'+x[0]+'</button>').join('')+'</div><p id="mline" aria-live="polite">&nbsp;</p>'+
   '<div class="acts"><button class="link" data-act="mstep">Not sure today</button><button class="link" data-act="free">Just move freely</button></div>'+
   '<div class="acts"><button class="link" data-act="guides">Meet the other guides</button></div>'}
