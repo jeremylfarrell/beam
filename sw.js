@@ -2,7 +2,7 @@
 // The app's own files are kept on the phone so it opens without a connection;
 // each launch also fetches fresh copies in the background, so an update shows up the next time.
 // Bump VERSION when files are added or removed.
-const VERSION = 'stp-1';
+const VERSION = 'stp-2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   './icon-maskable-512.png', './apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
@@ -27,7 +27,8 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.open(VERSION).then(async cache => {
     const key = own && req.mode === 'navigate' ? './index.html' : req;
     const hit = await cache.match(key);
-    const fresh = fetch(req).then(res => {
+    // The app's own files skip the browser's short-term cache, so a new version is never missed.
+    const fresh = (own ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req)).then(res => {
       if (res && (res.ok || res.type === 'opaque')) cache.put(key, res.clone());
       return res;
     }).catch(() => hit);
