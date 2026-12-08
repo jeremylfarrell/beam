@@ -121,6 +121,13 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 .gbtn span{display:block;color:var(--soft);font-size:14px;line-height:1.35}
 .pthumb{display:block;margin:2px auto 8px}
 .card .skt{color:var(--soft);font-weight:400}
+.bprev{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 12px;min-height:56px}
+.bdot{width:48px;height:48px;border-radius:50%;background:radial-gradient(circle,#fff6dc,var(--gold) 60%,rgba(255,213,138,.2));box-shadow:0 0 18px rgba(255,213,138,.5);transition:transform .1s linear}
+.bprev b{font:600 16px Lexend,sans-serif;min-width:9em;text-align:left}
+.bpats{display:grid;gap:8px;margin:0 0 12px}
+.bpat{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.bpat strong{font:600 15px Lexend,sans-serif}.bpat span{color:var(--soft);font-size:14px}.bpat small{font-size:13px;opacity:.85}
+.bpat[aria-pressed=true]{border-color:var(--gold);background:rgba(255,213,138,.07)}
 .plib{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .plib .q{margin-bottom:10px}
 .plist{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.pv img{max-width:100%;height:auto}
@@ -207,7 +214,9 @@ const POSES=[
   rings:['fL','fR','haL','haR','head'],t:{aL:[125,0],aR:[55,0],gL:[38,0],gR:[38,0],lean:55},start:{aL:[72,-35],aR:[28,25],gL:[24,0],gR:[22,8],lean:18},pre:'A common start: a narrow stance and a short, bent reach.',
   info:['Stretches the side body, hamstrings and hips.','Common mistake: collapsing the lower side of the waist to reach the floor.','Easier: lower hand high on the shin or on a block.','Care: keep the neck neutral; look down if looking up strains it.']}
 ];
-const PATS=[{name:'Calm',ph:[4,0,6,0]},{name:'Box',ph:[4,4,4,4]},{name:'4-7-8',ph:[4,7,8,0]}];
+const PATS=[{name:'Calm',ph:[4,0,6,0],how:'In for 4, out for 6.',why:'A longer breath out helps the body settle. A good place to start.'},
+ {name:'Box',ph:[4,4,4,4],how:'In 4, hold 4, out 4, hold 4.',why:'Even and steady. Good when you feel tired or scattered.'},
+ {name:'4-7-8',ph:[4,7,8,0],how:'In 4, hold 7, out 8.',why:'Slow and deep. Skip it if holding your breath feels uncomfortable.'}];
 const PHN=['Breathe in','Hold','Breathe out','Rest'];
 const EDGE={hip:'Your hips have opened as far as they will today. Breathe out and let them soften.',lean:'Your side body is at its edge. Each exhale gives a little more.',arm:'Your shoulders are at their edge. Let them settle as you breathe out.',knee:'Your knee will not fold further yet. That is fine.'};
 const $=id=>document.getElementById(id);
@@ -219,12 +228,12 @@ const S={pose:hot.pose??saved.pose??1,pat:hot.pat??saved.pat??0,flex:hot.flex??s
  focus:0.55,mantra:hot.mantra??saved.mantra??'I am here',mine:hot.mine??saved.mine??[],thoughts:[],
  drag:null,ptr:null,edge:null,lastEdge:-99,cycleOk:false,held:0,done:false,seen:{},
  mode:'welcome',mt:0,breaths:0,days:hot.days??saved.days??0,last:hot.last??saved.last??'',grat:hot.grat??saved.grat??[],flowPose:0,t0:0,nextAt:0,gift:'',guide:hot.guide??saved.guide??null,gDays:hot.gDays??saved.gDays??0,
- doneP:hot.doneP??saved.doneP??{},tut:hot.tut??saved.tut??false,pct:false,warm:0,ox:0,depth:1,fa:1,matF:1,doorO:0,doorA:0,shoes:null,mVis:0};
-const keep=()=>({pose:S.pose,pat:S.pat,flex:S.flex,mantra:S.mantra,mine:S.mine,days:S.days,last:S.last,grat:S.grat,guide:S.guide,gDays:S.gDays,doneP:S.doneP,tut:S.tut});
+ doneP:hot.doneP??saved.doneP??{},tut:hot.tut??saved.tut??false,patSet:hot.patSet??saved.patSet??false,pct:false,warm:0,ox:0,depth:1,fa:1,matF:1,doorO:0,doorA:0,shoes:null,mVis:0};
+const keep=()=>({pose:S.pose,pat:S.pat,flex:S.flex,mantra:S.mantra,mine:S.mine,days:S.days,last:S.last,grat:S.grat,guide:S.guide,gDays:S.gDays,doneP:S.doneP,tut:S.tut,patSet:S.patSet});
 const cp=o=>JSON.parse(JSON.stringify(o));
 const SEAT={aL:[10,-14],aR:[10,-14],gL:[80,165],gR:[80,165],lean:0},BOW={aL:[15,139],aR:[15,139],gL:[80,165],gR:[80,165],lean:0};
 const STEPS=[['breathe','Breathe'],['pose','Pose'],['rest','Rest'],['reflect','Reflect'],['close','Close']];
-const MOODS=[['Calm',null,'Good. Let\'s keep that steadiness.'],['Tired',1,'We\'ll use Box breathing. Even counts can wake you gently.'],['Restless',0,'We\'ll use Calm breathing. A longer out-breath helps the body settle.'],['Heavy',0,'Go slowly today. Just showing up counts.'],['Bright',null,'Lovely. Bring that to the mat.']];
+const MOODS=[['Calm',null,'Good. Let\'s keep that steadiness.'],['Tired',null,'Go gently today. Even counts, like Box breathing, can wake you a little.'],['Restless',null,'A long, slow breath out helps the body settle.'],['Heavy',0,'Go slowly today. Just showing up counts.'],['Bright',null,'Lovely. Bring that to the mat.']];
 const GUIDES=[
  {name:'Asha',about:'Warm and unhurried. Has taught for thirty years and still wobbles in Tree.',skin:'#8d5a3b',hair:'#d6d0c8',hs:'bun',top:'#c98fa6',build:15,
   hello:(n,first,last)=>first?'I\'m Asha. I\'ll be with you this week. We\'ll go gently.':last?'Our last day together this week. Thank you for showing up.':'Day '+n+' together. I\'m glad you came back.',
@@ -389,10 +398,10 @@ function draw(now,sc){scene(S.level);if(S.shift===null)S.shift=restShift(disp())
  if(canSit()&&!S.drag){const h=b.head,a=0.35+0.3*Math.sin(now*2.2),y0=h[1]+G.hr+14,y1=y0+0.55*G.u+6*Math.sin(now*2.2);ctx.strokeStyle='rgba(255,213,138,'+a.toFixed(2)+')';ctx.lineWidth=2;ctx.setLineDash([3,6]);
   ctx.beginPath();ctx.moveTo(h[0]+G.hr+18,y0-G.hr);ctx.lineTo(h[0]+G.hr+18,y1);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(h[0]+G.hr+11,y1-8);ctx.lineTo(h[0]+G.hr+18,y1);ctx.lineTo(h[0]+G.hr+25,y1-8);ctx.stroke()}
  if(S.drag&&S.edge&&S.ptr){const p=ringAt(b,S.drag.key);ctx.setLineDash([3,6]);ctx.strokeStyle='rgba(255,213,138,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(S.ptr[0],S.ptr[1]);ctx.stroke();ctx.setLineDash([])}}
-const SETTLE=3.5,still=()=>S.mode==='enter'||S.mode==='leave'||S.mode==='gone'||S.mode==='welcome'||S.mode==='reflect'||S.mode==='close'||(S.mode==='breathe'&&S.mt<SETTLE);
+const SETTLE=3.5,still=()=>S.mode==='enter'||S.mode==='leave'||S.mode==='gone'||S.mode==='welcome'||S.mode==='reflect'||S.mode==='close'||(S.mode==='breathe'&&(S.mt<SETTLE||S.breaths>=3));
 function breathe(dt){const ph=PATS[S.pat].ph;
  if(still()){S.level+=(0-S.level)*Math.min(1,dt*1.2);S.phase=0;S.pt=0;S.inh=false;S.sync+=(0.5-S.sync)*Math.min(1,dt);$('breath').style.setProperty('--p',0);
-  $('phase').textContent='Settle in';$('sync').textContent='The light begins in a moment';return}
+  const fin=S.mode==='breathe'&&S.breaths>=3;$('phase').textContent=fin?'Well done':'Settle in';$('sync').textContent=fin?'Breathe on your own now':'The light begins in a moment';return}
  S.pt+=dt;let guard=0;while(S.pt>=ph[S.phase]&&guard++<8){S.pt-=ph[S.phase];const prev=S.phase;S.phase=(S.phase+1)%4;if(prev>=2&&S.phase===0)endCycle()}
  const f=ph[S.phase]?S.pt/ph[S.phase]:1;S.level=S.phase===0?f:S.phase===1?1:S.phase===2?1-f:0;
  if(S.phase===0&&S.pt<dt*1.5&&!S.hold)S.inh=false;if(S.hold&&S.phase<2)S.inh=true;
@@ -446,7 +455,7 @@ function outro(T,dt){const t=OUT0-T;S.doorA=Math.min(1,S.doorA+dt*0.6);
  intro(t,dt);S.doorO=sm((IN.walk[1]+0.8-t)/0.9)*sm(t/1.0);return false}
 function leaveStart(){S.shoes=[{side:1,off:IN.shoeR[0]+0.55,rest:true},{side:-1,off:IN.shoeL[0]+0.55,rest:true}];S.vel=null}
 let cycleBest=0;
-function endCycle(){if(S.mode==='breathe'){if(S.breaths<3){S.breaths++;if(S.breaths===3){S.nextMode=S.closing?'reflect':'pose';S.nextAt=S.t+(S.closing?3.5:2.5)}}return}
+function endCycle(){if(S.mode==='breathe'){if(S.breaths<3){S.breaths++;if(S.breaths===3){S.nextMode=S.closing?'reflect':'pose';S.nextAt=S.t+(S.closing?2.5:0.3)}}return}
  if(!live()||S.done||POSES[S.pose].floor)return;const p=POSES[S.pose],req=0.78+0.12*S.flex,honest=cycleBest>=0.5&&S.t-S.lastEdge<15;
  if(cycleBest>=req||honest){S.held++;if(S.held>=3){S.done=true;S.flex=Math.min(1,S.flex+0.06);S.doneP[p.id]=(S.doneP[p.id]||0)+1;save();
   const end=S.mode==='pose'?' '+gd().done:' Namaste.';
@@ -550,7 +559,23 @@ function mantraStep(line){if(line!==undefined)S.mLine=line;line=S.mLine;const li
   '<div class="chips" role="group" aria-label="Mantras">'+list.map(m=>'<button class="chip" data-mt="'+esc(m)+'" aria-pressed="'+(m===S.mantra)+'">'+esc(m)+'</button>').join('')+'</div>'+
   '<div class="row"><input id="wown" maxlength="48" placeholder="Or write your own" aria-label="Write your own mantra"></div>'+
   '<div class="acts"><button class="primary" data-act="pstep">Next</button><button class="link" data-act="back">Back</button></div>'}
-const toPose=()=>{const v=($('wown')?.value||'').trim();if(v)setM(v);poseStep()};
+const toPose=()=>{const v=($('wown')?.value||'').trim();if(v)setM(v);breathStep()};
+// Breath step: choose how to breathe. The first time it explains the circle; after that it is a quick check, and the choice stays until you change it.
+function breathStep(){const first=!S.patSet,c=PATS[S.pat];
+ card.innerHTML='<h2>'+(first?'Your breath':'Today\'s breath')+'</h2>'+
+  (first?'<p>The circle at the bottom of the screen leads your breathing. <b>Hold it</b> while the light grows to breathe in. <b>Let go</b> to breathe out. Pick a rhythm, then follow this light for a breath or two.</p>'
+        :'<p>Still breathing '+c.name+'? Keep it, or pick another. It stays until you change it.</p>')+
+  '<div class="bprev" aria-hidden="true"><span class="bdot"></span><b id="bpw">Breathe in</b></div>'+
+  '<div class="bpats" role="group" aria-label="Breathing pattern">'+PATS.map((q,i)=>'<button class="bpat" data-bp="'+i+'" aria-pressed="'+(i===S.pat)+'"><strong>'+q.name+'</strong><span>'+q.how+'</span>'+(first?'<small>'+q.why+'</small>':'')+'</button>').join('')+'</div>'+
+  '<div class="acts"><button class="primary" data-act="bnext">Next</button><button class="link" data-act="mstep">Back</button></div>';
+ bprev()}
+let bpRaf=0;
+function bprev(){cancelAnimationFrame(bpRaf);const t0=performance.now();
+ const tick=now=>{const dot=card.querySelector('.bdot'),w=$('bpw');if(!dot||!w)return;const ph=PATS[S.pat].ph,tot=ph.reduce((a,b)=>a+b,0);let t=((now-t0)/1000)%tot,i=0;
+  while(t>=ph[i]){t-=ph[i];i++}const f=t/ph[i],lv=i===0?f:i===1?1:i===2?1-f:0;
+  dot.style.transform='scale('+(0.45+0.55*lv)+')';dot.style.opacity=0.35+0.65*lv;w.textContent=PHN[i]+' · '+Math.ceil(ph[i]-t);bpRaf=requestAnimationFrame(tick)};
+ bpRaf=requestAnimationFrame(tick)}
+
 // A small drawing of a pose's finished shape, made with the same body proportions as the figure.
 function thumb(t,h){const key=JSON.stringify(t)+'|'+h;if(thumbCache[key])return thumbCache[key];
  if(t.floor)return window.beamFloor?(thumbCache[key]=window.beamFloor.thumb(h)):'';
@@ -569,7 +594,7 @@ const thumbCache={};
 function poseStep(view){const i=view??S.flowPose,p=POSES[i],other=i!==S.flowPose,n=S.doneP[p.id]||0;
  card.innerHTML='<h2>'+(other?p.name:'Today\'s pose')+'</h2>'+thumb(p.t,88)+'<p class="q">'+p.name+' <span class="skt">'+p.skt+'</span></p>'+
   '<p>'+p.info[0]+' '+(n?'You have practiced it '+(n===1?'once':n+' times')+'.':'')+(p.floor?' You\'ll turn your phone on its side for this one.':'')+'</p>'+
-  '<div class="acts">'+(other?'<button class="primary" data-act="swap" data-i="'+i+'">Practice this today</button><button class="link" data-act="pstep">Back to today\'s pose</button>':'<button class="primary" data-act="breathe">Begin</button><button class="link" data-act="mstep">Back</button>')+'</div>'+
+  '<div class="acts">'+(other?'<button class="primary" data-act="swap" data-i="'+i+'">Practice this today</button><button class="link" data-act="today">Back to today\'s pose</button>':'<button class="primary" data-act="breathe">Begin</button><button class="link" data-act="bstep">Back</button>')+'</div>'+
   '<div class="plib"><p class="q">Your poses</p><div class="plist" role="group" aria-label="Your poses">'+POSES.map((q,j)=>{const c=S.doneP[q.id]||0,today=j===S.flowPose;
    return '<button class="pv" data-pv="'+j+'" aria-pressed="'+(j===i)+'">'+thumb(q.t,34)+q.name+'<small>'+(today?'Today':c?'Done '+c+'×':'New')+'</small></button>'}).join('')+'</div></div>'}
 function picker(){const wd=S.guide!=null&&weekDone(),cur=S.guide;
@@ -579,11 +604,12 @@ function picker(){const wd=S.guide!=null&&weekDone(),cur=S.guide;
 function pickGuide(i){if(i!==S.guide||weekDone())S.gDays=0;S.guide=i;save();$('gav').innerHTML=av(gd(),30);$('gav').title='Your guide, '+gd().name;welcome()}
 const keepGift=()=>{const v=($('gin')?.value||'').trim();if(v){S.grat=[{d:today(),t:v},...S.grat].slice(0,60);S.gift=v}go('close')};
 card.addEventListener('click',ev=>{const mb=ev.target.closest('[data-m]');if(mb){const x=MOODS[+mb.dataset.m];card.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b===mb));
-  if(x[1]!==null){S.pat=x[1];save();chips()}$('mline').textContent=x[2];clearTimeout(S.mT);S.mT=setTimeout(()=>{if(S.mode==='welcome'&&$('mline'))mantraStep(x[2])},1300);return}
+  $('mline').textContent=x[2];clearTimeout(S.mT);S.mT=setTimeout(()=>{if(S.mode==='welcome'&&$('mline'))mantraStep(x[2])},1300);return}
+ const bp=ev.target.closest('[data-bp]');if(bp){S.pat=+bp.dataset.bp;S.phase=0;S.pt=0;save();chips();card.querySelectorAll('[data-bp]').forEach(b=>b.setAttribute('aria-pressed',b===bp));bprev();return}
  const pv=ev.target.closest('[data-pv]');if(pv){poseStep(+pv.dataset.pv);return}
  const mt=ev.target.closest('[data-mt]');if(mt){setM(mt.dataset.mt);card.querySelectorAll('[data-mt]').forEach(b=>b.setAttribute('aria-pressed',b===mt));return}
  const gb=ev.target.closest('[data-g]');if(gb){pickGuide(+gb.dataset.g);return}
- const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='keep')keepGift();else if(a==='mstep')mantraStep();else if(a==='pstep')toPose();else if(a==='swap'){S.flowPose=+b.dataset.i;poseStep()}else if(a==='guides')picker();else if(a==='back')welcome();else go(a)});
+ const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='keep')keepGift();else if(a==='mstep')mantraStep();else if(a==='pstep')toPose();else if(a==='bnext'){S.patSet=true;save();poseStep()}else if(a==='bstep')breathStep();else if(a==='today')poseStep();else if(a==='swap'){S.flowPose=+b.dataset.i;poseStep()}else if(a==='guides')picker();else if(a==='back')welcome();else go(a)});
 card.addEventListener('keydown',ev=>{if(ev.target.id==='gin'&&ev.key==='Enter')keepGift();if(ev.target.id==='wown'&&ev.key==='Enter')toPose()});
 $('next').addEventListener('click',sit);$('daily').addEventListener('click',()=>go('welcome'));
 $('skip').addEventListener('click',skipIn);$('tipok').addEventListener('click',()=>{S.tut=true;save()});$('pct').addEventListener('change',e=>{S.pct=e.target.checked});
