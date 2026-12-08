@@ -92,6 +92,8 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 .hide{display:none!important}
 .bar.hands #breath{opacity:0;visibility:hidden;pointer-events:none;width:0;margin-right:-20px}
 #breath{transition:opacity .7s ease,visibility .7s,width .7s ease,margin .7s ease}
+.bcue{position:absolute;z-index:2;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:14px;color:var(--soft);white-space:nowrap;pointer-events:none;display:none}
+@media(max-width:600px){.bar.off{display:none}.stage.posing .bcue{display:block}}
 .tip{position:absolute;z-index:4;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 16px;font-size:14px;white-space:nowrap;max-width:calc(100% - 24px);animation:soft .8s ease both}
 .tip .link{padding:6px 8px}
 .tip[hidden]{display:none}
@@ -159,6 +161,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
   <div class="card" id="card" hidden></div>
   <button class="link skip" id="skip" hidden>Skip</button>
   <div class="tip" id="tip" hidden><span>Drag a gold ring toward the faint outline.</span><button class="link" id="tipok">Got it</button></div>
+  <div class="bcue" id="bcue" aria-live="off"></div>
   <button class="mantra" id="mantra" aria-label="Your mantra. Tap to change it.">I am here</button>
   <div class="mpanel" id="mpanel" hidden>
     <h2>Your mantra</h2>
@@ -215,7 +218,7 @@ const S={pose:hot.pose??saved.pose??1,pat:hot.pat??saved.pat??0,flex:hot.flex??s
 const keep=()=>({pose:S.pose,pat:S.pat,flex:S.flex,mantra:S.mantra,mine:S.mine,days:S.days,last:S.last,grat:S.grat,guide:S.guide,gDays:S.gDays,doneP:S.doneP,tut:S.tut});
 const cp=o=>JSON.parse(JSON.stringify(o));
 const SEAT={aL:[10,-14],aR:[10,-14],gL:[80,165],gR:[80,165],lean:0},BOW={aL:[15,139],aR:[15,139],gL:[80,165],gR:[80,165],lean:0};
-const STEPS=[['breathe','Breathe'],['pose','Pose'],['reflect','Reflect'],['close','Close']];
+const STEPS=[['breathe','Breathe'],['pose','Pose'],['rest','Rest'],['reflect','Reflect'],['close','Close']];
 const MOODS=[['Calm',null,'Good. Let\'s keep that steadiness.'],['Tired',1,'We\'ll use Box breathing. Even counts can wake you gently.'],['Restless',0,'We\'ll use Calm breathing. A longer out-breath helps the body settle.'],['Heavy',0,'Go slowly today. Just showing up counts.'],['Bright',null,'Lovely. Bring that to the mat.']];
 const GUIDES=[
  {name:'Asha',about:'Warm and unhurried. Has taught for thirty years and still wobbles in Tree.',skin:'#8d5a3b',hair:'#d6d0c8',hs:'bun',top:'#c98fa6',build:15,
@@ -256,7 +259,7 @@ const disp=()=>{const c=S.cur,s=S.sec;return{aL:[c.aL[0]+s.arm,c.aL[1]],aR:[c.aR
 function hard(){const lm=lim(eff()),g=S.goal;['aL','aR'].forEach(k=>{g[k]=[clamp(g[k][0],lm.arm[0],lm.arm[1]),clamp(g[k][1],-lm.armB,lm.armB)]});['gL','gR'].forEach(k=>{g[k]=[clamp(g[k][0],lm.leg[0],lm.leg[1]),clamp(g[k][1],-lm.legB,lm.legB)]});g.lean=clamp(g.lean,-lm.lean,lm.lean);g.hx=clamp(g.hx||0,-0.8,0.8)}
 function standTall(){const ka=live()&&POSES[S.pose].start,g=S.goal;S.goal={aL:ka?g.aL:[8,0],aR:ka?g.aR:[8,0],gL:[3,0],gR:[3,0],lean:0,hx:0};S.held=0;S.done=false;S.stoodAt=S.t}
 const canSit=()=>S.mode==='pose'&&!S.sitting&&(S.done||S.mt>60);
-function sit(){if(!canSit())return;S.sitting=true;up();S.goal=cp(BOW);S.nextMode='reflect';S.nextAt=S.t+4.8}
+function sit(){if(!canSit())return;S.sitting=true;up();S.goal=cp(BOW);S.closing=true;S.nextMode='breathe';S.nextAt=S.t+4.8}
 function arrive(){const p=POSES[S.pose];standTall();if(p.start){S.goal=cp(p.start);S.stoodAt=-99}}
 function ground(){if(S.drag)return;const g=S.goal,b=fk(g,0),d=b.fR[1]-b.fL[1];if(Math.abs(d)<1||Math.abs(d)>0.35*G.u)return;
  const low=d>0?['fR','gR','hR',0]:['fL','gL','hL',1],high=d>0?['fL','gL','hL',1]:['fR','gR','hR',0],bot=Math.max(b.fR[1],b.fL[1]),top=Math.min(b.fR[1],b.fL[1]);
@@ -389,7 +392,8 @@ function breathe(dt){const ph=PATS[S.pat].ph;
  const f=ph[S.phase]?S.pt/ph[S.phase]:1;S.level=S.phase===0?f:S.phase===1?1:S.phase===2?1-f:0;
  if(S.phase===0&&S.pt<dt*1.5&&!S.hold)S.inh=false;if(S.hold&&S.phase<2)S.inh=true;
  // While posing, breathing follows the light on its own: no circle to hold, so both hands stay free.
- const ok=live()?1:(S.phase<2?S.hold:(!S.hold&&S.inh))?1:0;S.sync+=(ok-S.sync)*Math.min(1,dt*0.8);
+ // While posing, focus comes from moving with the breath: deepen on the breath out, pause and grow tall on the breath in.
+ const ok=live()?(S.drag&&S.phase<2?0:1):(S.phase<2?S.hold:(!S.hold&&S.inh))?1:0;S.sync+=(ok-S.sync)*Math.min(1,dt*0.8);
  if(S.phase===2&&!S.done)S.open=Math.min(1,S.open+dt*0.08*(0.4+0.6*S.sync));
  $('breath').style.setProperty('--p',S.phase===0?f:S.phase===2?1-f:S.phase===1?1:0);
  const left=Math.ceil((ph[S.phase]||0)-S.pt);$('phase').textContent=PHN[S.phase]+(ph[S.phase]?' · '+left:'');
@@ -437,24 +441,25 @@ function outro(T,dt){const t=OUT0-T;S.doorA=Math.min(1,S.doorA+dt*0.6);
  intro(t,dt);S.doorO=sm((IN.walk[1]+0.8-t)/0.9)*sm(t/1.0);return false}
 function leaveStart(){S.shoes=[{side:1,off:IN.shoeR[0]+0.55,rest:true},{side:-1,off:IN.shoeL[0]+0.55,rest:true}];S.vel=null}
 let cycleBest=0;
-function endCycle(){if(S.mode==='breathe'){if(S.breaths<3){S.breaths++;if(S.breaths===3){S.nextMode='pose';S.nextAt=S.t+2.5}}return}
+function endCycle(){if(S.mode==='breathe'){if(S.breaths<3){S.breaths++;if(S.breaths===3){S.nextMode=S.closing?'reflect':'pose';S.nextAt=S.t+(S.closing?3.5:2.5)}}return}
  if(!live()||S.done)return;const p=POSES[S.pose],req=0.78+0.12*S.flex,honest=cycleBest>=0.5&&S.t-S.lastEdge<15;
  if(cycleBest>=req||honest){S.held++;if(S.held>=3){S.done=true;S.flex=Math.min(1,S.flex+0.06);S.doneP[p.id]=(S.doneP[p.id]||0)+1;save();
   const end=S.mode==='pose'?' '+gd().done:' Namaste.';
   S.doneMsg=(cycleBest>=req?'You found '+p.name+'.'+(S.mode==='pose'?'':' Palms together, a slow bow.'):'That is your '+p.name+' for today. A close, honest version counts.')+end}}else S.held=0;cycleBest=0}
 function words(sc){const p=POSES[S.pose];
+ if(S.mode==='breathe'&&S.closing)return S.breaths>=3?'Good. Let your breath find its own rhythm again.':S.mt<SETTLE+3?'Rise slowly back to your seat. Let the pose settle through you.':S.mt<SETTLE+9?'Three slow breaths to close. Notice how you feel now.':S.phase>=2?'Let it all go on the way out.':'Hold the circle as the light grows.';
  if(S.mode==='breathe')return S.breaths>=3?'Good. Now come up to standing, slowly.':S.mt<SETTLE+2?gd().seat:S.mt<SETTLE+8?'Sit cross-legged, on a cushion, or on a chair. Let your hands rest and your spine grow tall.':S.phase>=2?'Long and slow out. Let the shoulders drop.':'Hold the circle as the light grows. Breathe in through the nose.';
  if(S.sitting)return 'Lower down slowly. Cross your legs, palms together at your heart.';
  if(S.done)return S.doneMsg;if(S.edge&&S.t-S.lastEdge<2.5)return EDGE[S.edge];if(S.t-(S.lifting??-99)<2)return 'Lift through the crown of your head. The legs straighten beneath you.';
  if(S.t-(S.stoodAt??-99)<3&&S.seen[p.id])return 'Back to standing tall. Feet grounded, crown lifting.';
- if(!S.seen[p.id])return (S.intro||0)<5?gd().pose[p.id]+(p.pre?' '+p.pre:''):'This is '+p.name+'. '+p.cue;if(S.focus<0.35&&!S.drag)return 'A few thoughts are drifting in. Notice them, then come back to the light.';const req=0.78+0.12*S.flex;
+ if(!S.seen[p.id])return (S.intro||0)<5?gd().pose[p.id]+(p.pre?' '+p.pre:''):'This is '+p.name+'. '+p.cue;if(S.focus<0.45&&S.sync<0.5)return 'Move on the breath out. On the breath in, pause and grow tall.';if(S.focus<0.35&&!S.drag)return 'A few thoughts are drifting in. Notice them, then come back to the light.';const req=0.78+0.12*S.flex;
  if(sc.s<0.45)return 'Follow the faint outline. '+p.cue;if(sc.s<req)return gd().closer;return 'You are in it. Stay for three easy breaths.'}
 function ui(sc){const p=POSES[S.pose],br=S.mode==='breathe';$('pname').textContent=br?'Easy seat':p.name;$('pskt').textContent=br?'Sukhasana':p.skt;$('revisit').hidden=br;
  const rq=0.78+0.12*S.flex,word=sc.s>=rq?'In the pose':sc.s>=0.45?'Getting close':'Finding it';
  $('score').textContent=br?Math.min(3,S.breaths+1)+' of 3':S.pct?Math.round(sc.s*100)+'%':word;$('score').nextSibling.textContent=br?'breaths':S.pct?'close to the pose':'';$('stand').hidden=br;
  $('held').textContent=br?'':S.done?'Complete for today':S.held?'Breaths held: '+S.held+' of 3':'';
  const nx=$('next');nx.hidden=!canSit();
- const tipOn=live()&&!S.tut&&!S.sitting&&!S.done&&S.mt>1.5,tp=$('tip');if(tp.hidden===tipOn){tp.hidden=!tipOn;if(tipOn)S.tipKey=null}S.wantSay=words(sc);const sy=$('say');
+ const tipOn=live()&&!S.tut&&!S.sitting&&!S.done&&S.mt>1.5,tp=$('tip');if(tp.hidden===tipOn){tp.hidden=!tipOn;if(tipOn)S.tipKey=null}S.wantSay=words(sc);const sy=$('say');$('bcue').textContent=S.mode!=='pose'||S.sitting?'':['Breathe in · pause','Hold · pause','Breathe out · move','Rest'][S.phase];
  if(S.wantSay!==sy.textContent&&!sayT){if(!sy.textContent)sy.textContent=S.wantSay;else{sy.style.opacity=0;sayT=setTimeout(()=>{sy.textContent=S.wantSay;sy.style.opacity=1;sayT=0},260)}}
  $('flexv').textContent=S.flex<0.2?'first days':S.flex<0.6?'a few weeks':'many weeks';$('openv').textContent='Body opening today: '+Math.round(S.open*100)+'%';$('focusv').textContent='Focus: '+Math.round(S.focus*100)+'%'}
 let last=performance.now(),sayT=0;
@@ -497,7 +502,7 @@ const card=$('card');let cardT=0;
 function cardIn(){clearTimeout(cardT);card.hidden=false;card.classList.remove('out');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
 function cardOut(){if(card.hidden||card.classList.contains('out'))return;card.classList.add('out');cardT=setTimeout(()=>{card.hidden=true;card.classList.remove('out')},450)}
 new MutationObserver(cardIn).observe(card,{childList:true});
-function steps(){const i=S.mode==='leave'||S.mode==='gone'?STEPS.length:STEPS.findIndex(s=>s[0]===S.mode);$('steps').innerHTML=STEPS.map((s,j)=>'<li'+(j===i?' aria-current="step"':j<i?' class="past"':'')+'>'+s[1]+'</li>').join('')}
+function steps(){const i=S.mode==='leave'||S.mode==='gone'?STEPS.length:STEPS.findIndex(s=>s[0]===(S.mode==='breathe'&&S.closing?'rest':S.mode));$('steps').innerHTML=STEPS.map((s,j)=>'<li'+(j===i?' aria-current="step"':j<i?' class="past"':'')+'>'+s[1]+'</li>').join('')}
 let lock=null;
 async function awake(){const want=(S.mode==='breathe'||S.mode==='pose')&&document.visibilityState==='visible';
  try{if(want&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}else if(!want&&lock){await lock.release();lock=null}}catch(e){lock=null}}
@@ -505,11 +510,12 @@ document.addEventListener('visibilitychange',awake);
 function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flow=m!=='free',cm=m==='welcome'||m==='reflect'||m==='close'||m==='gone',quiet=cm||m==='enter'||m==='leave';
  if(m!=='enter'&&m!=='leave'&&m!=='gone'&&(S.depth<1||S.fa<1)){enterEnd();if(S.mode!=='free')S.cur=cp(SEAT)}$('skip').hidden=m!=='enter';
  $('poses').classList.toggle('hide',flow);$('sub').classList.toggle('hide',flow);$('steps').classList.toggle('hide',!flow);
- document.querySelector('.guide').classList.toggle('fade',quiet);document.querySelector('.meter').classList.toggle('fade',quiet);document.querySelector('.bar').classList.toggle('rest',quiet);document.querySelector('.bar').classList.toggle('hands',m==='pose'||m==='free');
+ document.querySelector('.guide').classList.toggle('fade',quiet);document.querySelector('.meter').classList.toggle('fade',quiet);document.querySelector('.bar').classList.toggle('rest',quiet);document.querySelector('.bar').classList.toggle('hands',m==='pose'||m==='free');document.querySelector('.bar').classList.toggle('off',m==='pose');$('cv').parentNode.classList.toggle('posing',m==='pose');
  if(m==='enter')S.inNeed=true;
  S.thoughts.forEach(t=>{t.el.style.transition='opacity .6s';t.el.style.opacity=0;setTimeout(()=>t.el.remove(),650)});S.thoughts=[];
  if(!cm)cardOut();steps();$('say').textContent='';const p=POSES[S.flowPose];
  $('gav').innerHTML=av(gd(),30);$('gav').title='Your guide, '+gd().name;
+ if(m==='welcome'||m==='pose')S.closing=false;
  if(m==='welcome'){S.flowPose=S.days%POSES.length;S.gift='';S.goal=cp(SEAT);if((S.guide==null&&S.days>0)||weekDone())picker();else welcome()}
  if(m==='breathe'){S.t0=S.t;S.breaths=0;S.phase=0;S.pt=0;S.inh=false;S.goal=cp(SEAT)}
  if(m==='pose'){S.pose=S.flowPose;arrive();cycleBest=0;S.intro=0;more(false);chips()}
