@@ -143,7 +143,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 </head>
 <body>
 <header>
-  <div><h1>Shape the pose</h1><p class="sub" id="sub">Drag the gold rings on hands, elbows, knees, feet and head. Breathe out to go deeper. <button class="link" id="daily">Start today's practice</button></p>
+  <div><h1>Shape the pose</h1><p class="sub" id="sub">Drag the gold rings. Each pose has its own. Breathe out to go deeper. <button class="link" id="daily">Start today's practice</button></p>
     <ol class="steps" id="steps" aria-label="Today's practice"></ol></div>
   <div class="chips" id="poses" role="group" aria-label="Pose"></div>
 </header>
@@ -187,16 +187,16 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 const D=Math.PI/180;
 const POSES=[
  {id:'mountain',name:'Mountain',skt:'Tadasana',mean:'"tada" means mountain',cue:'Feet grounded, arms soft by your sides, the crown of your head lifting.',
-  t:{aL:[8,0],aR:[8,0],gL:[3,0],gR:[3,0],lean:0},start:{aL:[30,38],aR:[14,-28],gL:[17,0],gR:[11,22],lean:9},pre:'Most of us arrive a little lopsided.',
+  rings:['head','haL','haR'],t:{aL:[8,0],aR:[8,0],gL:[3,0],gR:[3,0],lean:0},start:{aL:[30,38],aR:[14,-28],gL:[17,0],gR:[11,22],lean:9},pre:'Most of us arrive a little lopsided.',
   info:['Builds steady, upright posture and awareness of your feet.','Common mistake: locking the knees. Keep them soft.','Easier: stand with feet hip-width apart.','Care: if you feel dizzy, sit down and breathe.']},
  {id:'tree',name:'Tree',skt:'Vrksasana',mean:'"vrksa" means tree',cue:'Bring one foot to your inner calf or thigh, never the knee. Hands meet at your heart.',
-  t:{aL:[15,139],aR:[15,139],gL:[2,0],gR:[62,150],lean:0},start:{aL:[22,25],aR:[30,-20],gL:[4,8],gR:[36,120],lean:7},pre:'A common start: the foot pressed into the side of the knee, arms loose.',
+  rings:['fR','haL','haR','head'],t:{aL:[15,139],aR:[15,139],gL:[2,0],gR:[62,150],lean:0},start:{aL:[22,25],aR:[30,-20],gL:[4,8],gR:[36,120],lean:7},pre:'A common start: the foot pressed into the side of the knee, arms loose.',
   info:['Strengthens the standing leg and ankle; opens the hip of the lifted leg.','Common mistake: pressing the foot into the side of the knee.','Easier: rest your toes on the floor beside the standing ankle.','Care: stand near a wall if your balance is unsteady.']},
  {id:'warrior',name:'Warrior II',skt:'Virabhadrasana II',mean:'named for the warrior Virabhadra',cue:'Front knee over the ankle, arms long and level, gaze past the front fingers.',
-  t:{aL:[90,0],aR:[90,0],gL:[51,0],gR:[75,75],lean:0},start:{aL:[58,-18],aR:[66,12],gL:[28,0],gR:[30,22],lean:8},pre:'A common start: a short stance, the front knee too straight, arms sagging.',
+  rings:['fL','fR','hip','haL','haR'],t:{aL:[90,0],aR:[90,0],gL:[51,0],gR:[75,75],lean:0},start:{aL:[58,-18],aR:[66,12],gL:[28,0],gR:[30,22],lean:0},pre:'A common start: a short stance, the front knee too straight, arms sagging.',
   info:['Strengthens the legs; opens the hips and chest.','Common mistake: the front knee drifting inward past the toes.','Easier: a shorter stance and a smaller bend in the front knee.','Care: ease off if your knee or hip complains.']},
  {id:'triangle',name:'Triangle',skt:'Trikonasana',mean:'"trikona" means triangle',cue:'Lengthen both sides of the waist. The lower hand can rest on your shin or a block.',
-  t:{aL:[125,0],aR:[55,0],gL:[38,0],gR:[38,0],lean:55},start:{aL:[72,-35],aR:[28,25],gL:[24,0],gR:[22,8],lean:18},pre:'A common start: a narrow stance and a short, bent reach.',
+  rings:['fL','fR','haL','haR','head'],t:{aL:[125,0],aR:[55,0],gL:[38,0],gR:[38,0],lean:55},start:{aL:[72,-35],aR:[28,25],gL:[24,0],gR:[22,8],lean:18},pre:'A common start: a narrow stance and a short, bent reach.',
   info:['Stretches the side body, hamstrings and hips.','Common mistake: collapsing the lower side of the waist to reach the floor.','Easier: lower hand high on the shin or on a block.','Care: keep the neck neutral; look down if looking up strains it.']}
 ];
 const PATS=[{name:'Calm',ph:[4,0,6,0]},{name:'Box',ph:[4,4,4,4]},{name:'4-7-8',ph:[4,7,8,0]}];
@@ -252,9 +252,9 @@ const resize=()=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||
 const ro=new ResizeObserver(resize);ro.observe(cv);
 const eff=()=>Math.min(1,0.22+0.5*S.flex+0.35*S.open);
 const soft=(v,lo,hi)=>v>hi?hi+7*(1-Math.exp(-(v-hi)/15)):v<lo?lo-7*(1-Math.exp(-(lo-v)/15)):v;
-const disp=()=>{const c=S.cur,s=S.sec;return{aL:[c.aL[0]+s.arm,c.aL[1]],aR:[c.aR[0]+s.arm,c.aR[1]],gL:c.gL,gR:c.gR,lean:c.lean+s.lean,tor:1+s.tor}};
-function hard(){const lm=lim(eff()),g=S.goal;['aL','aR'].forEach(k=>{g[k]=[clamp(g[k][0],lm.arm[0],lm.arm[1]),clamp(g[k][1],-lm.armB,lm.armB)]});['gL','gR'].forEach(k=>{g[k]=[clamp(g[k][0],lm.leg[0],lm.leg[1]),clamp(g[k][1],-lm.legB,lm.legB)]});g.lean=clamp(g.lean,-lm.lean,lm.lean)}
-function standTall(){const ka=live()&&POSES[S.pose].start,g=S.goal;S.goal={aL:ka?g.aL:[8,0],aR:ka?g.aR:[8,0],gL:[3,0],gR:[3,0],lean:0};S.held=0;S.done=false;S.stoodAt=S.t}
+const disp=()=>{const c=S.cur,s=S.sec;return{aL:[c.aL[0]+s.arm,c.aL[1]],aR:[c.aR[0]+s.arm,c.aR[1]],gL:c.gL,gR:c.gR,lean:c.lean+s.lean,tor:1+s.tor,hx:c.hx||0}};
+function hard(){const lm=lim(eff()),g=S.goal;['aL','aR'].forEach(k=>{g[k]=[clamp(g[k][0],lm.arm[0],lm.arm[1]),clamp(g[k][1],-lm.armB,lm.armB)]});['gL','gR'].forEach(k=>{g[k]=[clamp(g[k][0],lm.leg[0],lm.leg[1]),clamp(g[k][1],-lm.legB,lm.legB)]});g.lean=clamp(g.lean,-lm.lean,lm.lean);g.hx=clamp(g.hx||0,-0.8,0.8)}
+function standTall(){const ka=live()&&POSES[S.pose].start,g=S.goal;S.goal={aL:ka?g.aL:[8,0],aR:ka?g.aR:[8,0],gL:[3,0],gR:[3,0],lean:0,hx:0};S.held=0;S.done=false;S.stoodAt=S.t}
 const canSit=()=>S.mode==='pose'&&!S.sitting&&(S.done||S.mt>60);
 function sit(){if(!canSit())return;S.sitting=true;up();S.goal=cp(BOW);S.nextMode='reflect';S.nextAt=S.t+4.8}
 function arrive(){const p=POSES[S.pose];standTall();if(p.start){S.goal=cp(p.start);S.stoodAt=-99}}
@@ -265,11 +265,11 @@ function ground(){if(S.drag)return;const g=S.goal,b=fk(g,0),d=b.fR[1]-b.fL[1];if
 // While a ring is held the body follows the finger closely; otherwise it glides on a soft spring
 // (critically damped, about a second and a half), so moving between seat, standing and bow feels unhurried.
 const LIMBS=['aL','aR','gL','gR'];
-function ease(dt){const c=S.cur,g=S.goal,V=S.vel||(S.vel={aL:[0,0],aR:[0,0],gL:[0,0],gR:[0,0],lean:0});
- if(S.drag){const k=Math.min(1,dt*12);LIMBS.forEach(n=>{c[n]=[c[n][0]+(g[n][0]-c[n][0])*k,c[n][1]+nb(g[n][1]-c[n][1])*k];V[n]=[0,0]});c.lean+=(g.lean-c.lean)*k;V.lean=0}
+function ease(dt){const c=S.cur,g=S.goal,V=S.vel||(S.vel={aL:[0,0],aR:[0,0],gL:[0,0],gR:[0,0],lean:0,hx:0});
+ if(S.drag){const k=Math.min(1,dt*12);LIMBS.forEach(n=>{c[n]=[c[n][0]+(g[n][0]-c[n][0])*k,c[n][1]+nb(g[n][1]-c[n][1])*k];V[n]=[0,0]});c.lean+=(g.lean-c.lean)*k;V.lean=0;c.hx=(c.hx||0)+((g.hx||0)-(c.hx||0))*k;V.hx=0}
  else{const w=3.4,st=(x,d,v)=>{v+=(w*w*d-2*w*v)*dt;return[x+v*dt,v]};
   LIMBS.forEach(n=>{const a=st(c[n][0],g[n][0]-c[n][0],V[n][0]),b=st(c[n][1],nb(g[n][1]-c[n][1]),V[n][1]);c[n]=[a[0],b[0]];V[n]=[a[1],b[1]]});
-  const l=st(c.lean,g.lean-c.lean,V.lean);c.lean=l[0];V.lean=l[1]}
+  const l=st(c.lean,g.lean-c.lean,V.lean);c.lean=l[0];V.lean=l[1];const x=st(c.hx||0,(g.hx||0)-(c.hx||0),V.hx||0);c.hx=x[0];V.hx=x[1]}
  ground();
  const b=fk(c,0),u=G.u,liftR=b.fR[1]<b.fL[1]-0.25*u?clamp((b.fL[1]-b.fR[1])/(1.2*u),0,1):0,liftL=b.fL[1]<b.fR[1]-0.25*u?clamp((b.fR[1]-b.fL[1])/(1.2*u),0,1):0;
  let reach=0;if(S.drag&&S.edge==='arm')reach=S.drag.key==='haR'?10:-10;
@@ -282,13 +282,23 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function limbFK(A,R,m,ab,L1,L2){const t1=(90-ab[0])*D,t2=t1+ab[1]*D;let a=[Math.cos(t1),Math.sin(t1)],b=[Math.cos(t2),Math.sin(t2)];if(m){a[0]=-a[0];b[0]=-b[0]}a=rot(a[0],a[1],R);b=rot(b[0],b[1],R);const j=[A[0]+a[0]*L1,A[1]+a[1]*L1];return[j,[j[0]+b[0]*L2,j[1]+b[1]*L2]]}
 function limbIK(A,R,m,T,L1,L2){let v=rot(T[0]-A[0],T[1]-A[1],-R);if(m)v[0]=-v[0];let d=clamp(Math.hypot(v[0],v[1]),Math.abs(L1-L2)+1e-3,L1+L2-1e-3);const f=Math.atan2(v[1],v[0]),al=Math.acos(clamp((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1));
  const c1=f+al,c2=f-al,t1=Math.cos(c1)>Math.cos(c2)?c1:c2,e=[d*Math.cos(f),d*Math.sin(f)],j=[L1*Math.cos(t1),L1*Math.sin(t1)],t2=Math.atan2(e[1]-j[1],e[0]-j[0]);return[na(90-t1/D),nb((t2-t1)/D)]}
-function fk(st,py){const P=[G.cx+(S.ox||0),py],L=st.lean*D,up=[Math.sin(L),-Math.cos(L)],rt=[Math.cos(L),Math.sin(L)],TL=G.T*(st.tor||1),C=[P[0]+up[0]*TL,P[1]+up[1]*TL];
+function fk(st,py){const P=[G.cx+(S.ox||0)+(st.hx||0)*G.u,py],L=st.lean*D,up=[Math.sin(L),-Math.cos(L)],rt=[Math.cos(L),Math.sin(L)],TL=G.T*(st.tor||1),C=[P[0]+up[0]*TL,P[1]+up[1]*TL];
  const sR=[C[0]+rt[0]*G.sw,C[1]+rt[1]*G.sw],sL=[C[0]-rt[0]*G.sw,C[1]-rt[1]*G.sw],hR=[P[0]+G.hw,P[1]],hL=[P[0]-G.hw,P[1]];
  const head=[C[0]+up[0]*(G.nk+G.hr),C[1]+up[1]*(G.nk+G.hr)];const[eR,haR]=limbFK(sR,L,0,st.aR,G.U,G.F),[eL,haL]=limbFK(sL,L,1,st.aL,G.U,G.F),[kR,fR]=limbFK(hR,0,0,st.gR,G.L1,G.L2),[kL,fL]=limbFK(hL,0,1,st.gL,G.L1,G.L2);
  return{P,C,L,head,sR,sL,hR,hL,eR,eL,haR,haL,kR,kL,fR,fL}}
 const restShift=st=>{const b=fk(st,0);return G.floor-0.08*G.u-Math.max(b.fR[1],b.fL[1])};
+// Each pose offers only the rings that matter for it; Move freely offers them all.
+const ALLR=['haL','haR','eL','eR','kL','kR','fL','fR','head','hip'],rings=()=>S.mode==='free'?ALLR:(POSES[S.pose].rings||ALLR),ringAt=(b,k)=>k==='hip'?b.P:b[k];
 const ENDS={haL:['aL',1,'arm'],haR:['aR',0,'arm'],fL:['gL',1,'leg'],fR:['gR',0,'leg'],kL:['gL',1,'knee'],kR:['gR',0,'knee'],eL:['aL',1,'elbow'],eR:['aR',0,'elbow'],head:['lean']};
 function solve(key,T){const b=fk(disp(),S.shift),lm=lim(eff()),e=ENDS[key];
+ // The hip ring moves the pelvis. Feet on the floor stay where they are, so the legs bend or straighten
+ // beneath it; a lifted leg simply travels with the hips. The hips can rise only until the legs are straight.
+ if(key==='hip'){const u=G.u,R=(G.L1+G.L2)*0.995,bot=Math.max(b.fL[1],b.fR[1]),feet=[['fL','gL','hL',1,-1],['fR','gR','hR',0,1]].filter(f=>b[f[0]][1]>bot-0.15*u);
+  let x=clamp(T[0],G.cx+(S.ox||0)-0.8*u,G.cx+(S.ox||0)+0.8*u);feet.forEach(f=>{const fx=b[f[0]][0],hx=x+f[4]*G.hw;if(Math.abs(fx-hx)>R*0.97)x=fx-f[4]*G.hw+Math.sign(hx-fx)*R*0.97});
+  let y=Math.min(T[1],bot-0.75*u);feet.forEach(f=>{const dx=b[f[0]][0]-(x+f[4]*G.hw);y=Math.max(y,b[f[0]][1]-Math.sqrt(Math.max(0,R*R-dx*dx)))});
+  let edge=null;feet.forEach(f=>{const raw=limbIK([x+f[4]*G.hw,y],0,f[3],b[f[0]],G.L1,G.L2),c=[soft(raw[0],lm.leg[0],lm.leg[1]),soft(raw[1],-lm.legB,lm.legB)];
+   if(Math.abs(c[0]-raw[0])>4)edge='hip';else if(Math.abs(c[1]-raw[1])>4)edge='knee';S.goal[f[1]]=c;S.cur[f[1]]=c.slice()});
+  S.goal.hx=S.cur.hx=(x-G.cx-(S.ox||0))/u;S.shift=y;return edge}
  if(key==='head'&&canSit()&&T[1]>b.head[1]+0.9*G.u){sit();return null}
  if(key==='head'){const want=Math.atan2(T[0]-b.P[0],b.P[1]-T[1])/D,got=soft(want,-lm.lean,lm.lean);S.goal.lean=got-S.sec.lean;
   if(T[1]<b.head[1]-0.25*G.u&&Math.abs(want)<20){const g=S.goal,k=0.12;['gL','gR'].forEach(n=>{g[n]=[g[n][0]+(3-g[n][0])*k,g[n][1]*(1-k)]});S.lifting=S.t}
@@ -351,26 +361,26 @@ function shoe(x,y,side){const u=G.u,w=0.36*u,h=0.17*u,cx=x+side*0.07*u;ctx.fillS
  ctx.fillStyle='#d08a6e';ctx.beginPath();ctx.ellipse(cx-side*0.03*u,y-h*0.15,w*0.42,h*0.5,0,Math.PI,0);ctx.fill()}
 function aura(b,lv){const cx=(b.head[0]+b.P[0])/2,cy=(b.head[1]+b.P[1]+G.u)/2,r=G.u*(2.2+1.1*lv);const a=ctx.createRadialGradient(cx,cy,G.u*0.4,cx,cy,r);
  a.addColorStop(0,'rgba(255,213,138,'+(0.14+0.2*lv)+')');a.addColorStop(1,'rgba(255,213,138,0)');ctx.fillStyle=a;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill()}
-function handles(b,now){Object.keys(ENDS).forEach(k=>{const p=b[k],on=S.drag&&S.drag.key===k,r=(on?16:k[0]==='k'||k[0]==='e'?8:11)+Math.sin(now*3+p[0])*1.5;ctx.strokeStyle=on?'#ffd58a':'rgba(255,213,138,.75)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.stroke()})}
+function handles(b,now){rings().forEach(k=>{const p=ringAt(b,k),on=S.drag&&S.drag.key===k,r=(on?16:k[0]==='k'||k[0]==='e'?8:k==='hip'?13:11)+Math.sin(now*3+p[0])*1.5;ctx.strokeStyle=on?'#ffd58a':'rgba(255,213,138,.75)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.stroke()})}
 function draw(now,sc){scene(S.level);if(S.shift===null)S.shift=restShift(disp());const lv=live();
  // The faint outline warms toward gold as the figure nears the pose.
  const rq=0.78+0.12*S.flex;S.warm+=(clamp((sc.s-0.45)/(rq-0.45),0,1)-S.warm)*0.08;if(lv)body(sc.g,true,S.warm);const b=fk(disp(),S.shift);
  // Far away (in the doorway) the figure is drawn smaller and higher up, then grows as it walks forward.
  const far=S.depth<0.999||S.fa<0.999;if(far){const s=0.6+0.4*S.depth,fx=G.cx+S.ox,fy=room().dy+(G.floor-room().dy)*S.depth;ctx.save();ctx.globalAlpha=S.fa;ctx.translate(fx,fy);ctx.scale(s,s);ctx.translate(-fx,-G.floor)}
  aura(b,S.level);
- if(lv)['haL','haR','fL','fR','head'].forEach((k,i)=>{const p=sc.g[k];ctx.fillStyle=sc.per[i]>0.8?'#ffd58a':'rgba(243,239,250,.35)';ctx.beginPath();ctx.arc(p[0],p[1],4,0,7);ctx.fill()});
+ if(lv)['haL','haR','fL','fR','head'].forEach((k,i)=>{if(!rings().includes(k))return;const p=sc.g[k];ctx.fillStyle=sc.per[i]>0.8?'#ffd58a':'rgba(243,239,250,.35)';ctx.beginPath();ctx.arc(p[0],p[1],4,0,7);ctx.fill()});
  body(b,false,S.level);
  if(S.shoes)S.shoes.forEach(s=>{const f=b[s.side>0?'fR':'fL'];s.foot=f;if(!s.at&&!s.rest)shoe(f[0],f[1],s.side)});
  if(far)ctx.restore();
  if(S.dim>0.01){ctx.fillStyle='rgba(10,8,24,'+(0.5*S.dim).toFixed(3)+')';ctx.fillRect(0,0,W,H)}if(lv&&!S.sitting)handles(b,now);
  // First-time hint: a soft fingertip slides from the ring furthest from its outline toward it, again and again.
- if(lv&&!$('tip').hidden&&!S.drag){if(!S.tipKey){const ks=['haL','haR','fL','fR'];S.tipKey=ks.reduce((a,k)=>Math.hypot(b[k][0]-sc.g[k][0],b[k][1]-sc.g[k][1])>Math.hypot(b[a][0]-sc.g[a][0],b[a][1]-sc.g[a][1])?k:a,ks[0])}
+ if(lv&&!$('tip').hidden&&!S.drag){if(!S.tipKey){const rk=rings().filter(k=>['haL','haR','fL','fR'].includes(k)),ks=rk.length?rk:['haL'];S.tipKey=ks.reduce((a,k)=>Math.hypot(b[k][0]-sc.g[k][0],b[k][1]-sc.g[k][1])>Math.hypot(b[a][0]-sc.g[a][0],b[a][1]-sc.g[a][1])?k:a,ks[0])}
   const k=S.tipKey,A=b[k],T=sc.g[k],ph=(now%2.4)/2.4,f=sm(clamp((ph-0.15)/0.6,0,1))*0.8,x=A[0]+(T[0]-A[0])*f,y=A[1]+(T[1]-A[1])*f,al=Math.min(1,ph/0.12)*Math.min(1,(1-ph)/0.15);
   ctx.save();ctx.globalAlpha=al;ctx.setLineDash([3,6]);ctx.strokeStyle='rgba(255,213,138,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(A[0]+(T[0]-A[0])*0.8,A[1]+(T[1]-A[1])*0.8);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='rgba(255,255,255,.85)';ctx.shadowColor='rgba(255,213,138,.9)';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();ctx.restore()}
  if(canSit()&&!S.drag){const h=b.head,a=0.35+0.3*Math.sin(now*2.2),y0=h[1]+G.hr+14,y1=y0+0.55*G.u+6*Math.sin(now*2.2);ctx.strokeStyle='rgba(255,213,138,'+a.toFixed(2)+')';ctx.lineWidth=2;ctx.setLineDash([3,6]);
   ctx.beginPath();ctx.moveTo(h[0]+G.hr+18,y0-G.hr);ctx.lineTo(h[0]+G.hr+18,y1);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(h[0]+G.hr+11,y1-8);ctx.lineTo(h[0]+G.hr+18,y1);ctx.lineTo(h[0]+G.hr+25,y1-8);ctx.stroke()}
- if(S.drag&&S.edge&&S.ptr){const p=b[S.drag.key];ctx.setLineDash([3,6]);ctx.strokeStyle='rgba(255,213,138,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(S.ptr[0],S.ptr[1]);ctx.stroke();ctx.setLineDash([])}}
+ if(S.drag&&S.edge&&S.ptr){const p=ringAt(b,S.drag.key);ctx.setLineDash([3,6]);ctx.strokeStyle='rgba(255,213,138,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(S.ptr[0],S.ptr[1]);ctx.stroke();ctx.setLineDash([])}}
 const SETTLE=3.5,still=()=>S.mode==='enter'||S.mode==='leave'||S.mode==='gone'||S.mode==='welcome'||S.mode==='reflect'||S.mode==='close'||(S.mode==='breathe'&&S.mt<SETTLE);
 function breathe(dt){const ph=PATS[S.pat].ph;
  if(still()){S.level+=(0-S.level)*Math.min(1,dt*1.2);S.phase=0;S.pt=0;S.inh=false;S.sync+=(0.5-S.sync)*Math.min(1,dt);$('breath').style.setProperty('--p',0);
@@ -459,7 +469,7 @@ const pos=ev=>{const r=cv.getBoundingClientRect();return[ev.clientX-r.left,ev.cl
 function skipIn(){if(S.mode!=='enter')return;S.inNeed=false;enterEnd();S.cur=cp(SEAT);S.goal=cp(SEAT);S.shift=null;go('welcome')}
 cv.addEventListener('pointerdown',ev=>{if(S.mode==='enter'){skipIn();return}if(S.shift===null||!live()||S.sitting)return;const p=pos(ev),b=fk(disp(),S.shift);let best=null,bd=Math.max(44,G.u*0.5);
  // Hands, feet and head win over elbows and knees when a touch lands between them.
- Object.keys(ENDS).forEach(k=>{const d=Math.hypot(b[k][0]-p[0],b[k][1]-p[1])*(k[0]==='e'||k[0]==='k'?1.4:1);if(d<bd){bd=d;best=k}});
+ rings().forEach(k=>{const q=ringAt(b,k),d=Math.hypot(q[0]-p[0],q[1]-p[1])*(k[0]==='e'||k[0]==='k'||k==='hip'?1.4:1);if(d<bd){bd=d;best=k}});
  if(!best){const now=performance.now();if(now-(S.lastTap||0)<350){standTall();S.lastTap=0}else S.lastTap=now;return}if(!S.tut){S.tut=true;save()}S.drag={key:best};S.ptr=p;cv.setPointerCapture(ev.pointerId);cv.classList.add('drag')});
 cv.addEventListener('pointermove',ev=>{if(!S.drag)return;S.ptr=pos(ev);const e=solve(S.drag.key,S.ptr);S.edge=e;if(e)S.lastEdge=S.t});
 const up=()=>{if(S.drag)hard();S.drag=null;S.ptr=null;S.edge=null;cv.classList.remove('drag')};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
