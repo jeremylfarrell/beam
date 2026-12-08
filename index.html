@@ -138,7 +138,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 .pv small{color:var(--soft);font-weight:400;font-size:12px}
 .pv:disabled{opacity:.4;cursor:default}
 .pv[aria-pressed=true]{border-color:var(--gold);background:rgba(255,213,138,.07)}
-@media(max-width:600px){header{padding-top:max(8px,env(safe-area-inset-top))}.card h2{font-size:22px}.card{padding:18px 16px 14px}.mantra{bottom:44px}.chips{margin-left:0;width:100%}.guide{top:6px;padding:10px 12px}.meter{top:42%}.say{font-size:14px}#breath{width:72px;height:72px}}
+@media(max-width:600px){header{padding-top:max(8px,env(safe-area-inset-top))}.card h2{font-size:22px}.card{padding:18px 16px 14px}.mantra{bottom:44px}.chips{margin-left:0;width:100%}.guide{top:6px;padding:10px 12px}.meter{top:30%}.say{font-size:14px}#breath{width:72px;height:72px}}
 @media(prefers-reduced-motion:reduce){#breath,.guide,.meter,.phase,.pat,.say{transition:none}.card,.card.out{animation-duration:.01s}}
 #fl{position:fixed;inset:0;z-index:50;background:#191d33;overflow:hidden;touch-action:none}
 #flin{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -188,7 +188,6 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 <footer class="bar">
   <button id="breath" aria-label="Hold to breathe in, release to breathe out">Hold to<br>breathe in</button>
   <div class="phase"><strong id="phase">Breathe in</strong><span id="sync">Hold the circle while the light grows</span></div>
-  <div class="pat" id="pats" role="group" aria-label="Breathing pattern"></div>
   <details><summary>Testing controls</summary>
     <div class="test">
       <label for="flex">Practice so far <input id="flex" type="range" min="0" max="1" step="0.01"> <span id="flexv"></span></label>
@@ -499,9 +498,8 @@ const bt=$('breath'),hon=v=>{S.hold=v;bt.classList.toggle('on',v)};
 bt.addEventListener('pointerdown',ev=>{ev.preventDefault();bt.setPointerCapture(ev.pointerId);hon(true)});['pointerup','pointercancel'].forEach(n=>bt.addEventListener(n,()=>hon(false)));
 window.addEventListener('keydown',ev=>{if(ev.target.closest&&ev.target.closest('input,button,summary'))return;if(ev.code==='Space'&&!ev.repeat){ev.preventDefault();hon(true)}});window.addEventListener('keyup',ev=>{if(ev.code==='Space')hon(false)});
 function chips(){$('poses').innerHTML=POSES.map((p,i)=>p.floor?'':'<button class="chip" data-i="'+i+'" aria-pressed="'+(i===S.pose)+'">'+p.name+'</button>').join('');
- $('pats').innerHTML=PATS.map((p,i)=>'<button class="chip" data-i="'+i+'" aria-pressed="'+(i===S.pat)+'">'+p.name+'</button>').join('')}
+}
 $('poses').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;S.pose=+b.dataset.i;arrive();cycleBest=0;S.intro=0;more(false);save();chips()});
-$('pats').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;S.pat=+b.dataset.i;S.phase=0;S.pt=0;save();chips()});
 function more(open){const p=POSES[S.pose],m=$('more');m.hidden=!open;$('revisit').setAttribute('aria-expanded',open);$('revisit').textContent=open?'Close':'Revisit this pose';
  if(open)m.innerHTML='<div>'+gd().name+': &ldquo;'+gd().pose[p.id]+'&rdquo;</div><div>'+p.skt+': '+p.mean+'.</div><ul>'+p.info.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
 $('revisit').addEventListener('click',()=>more($('more').hidden));
