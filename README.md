@@ -1,6 +1,6 @@
 # Beam
 
-Breathing and asana meditation.
+Breath to encourage asana and meditation.
 
 An early prototype of a five-minute daily wellness practice. A guide welcomes you, you breathe in Easy
 seat, shape a soft figure into the day's yoga pose by dragging the gold rings that pose offers, rest

@@ -1,7 +1,7 @@
 {
   "name": "Beam",
   "short_name": "Beam",
-  "description": "Beam: breathing and asana meditation. A short daily practice: breathe, shape a yoga pose, rest, and say one small thank-you.",
+  "description": "Beam: breath to encourage asana and meditation. A short daily practice: breathe, shape a yoga pose, rest, and say one small thank-you.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
