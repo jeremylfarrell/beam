@@ -226,7 +226,7 @@ const disp=()=>{const c=S.cur,s=S.sec;return{aL:[c.aL[0]+s.arm,c.aL[1]],aR:[c.aR
 function hard(){const lm=lim(eff()),g=S.goal;['aL','aR'].forEach(k=>{g[k]=[clamp(g[k][0],lm.arm[0],lm.arm[1]),clamp(g[k][1],-lm.armB,lm.armB)]});['gL','gR'].forEach(k=>{g[k]=[clamp(g[k][0],lm.leg[0],lm.leg[1]),clamp(g[k][1],-lm.legB,lm.legB)]});g.lean=clamp(g.lean,-lm.lean,lm.lean)}
 function standTall(){const ka=live()&&POSES[S.pose].start,g=S.goal;S.goal={aL:ka?g.aL:[8,0],aR:ka?g.aR:[8,0],gL:[3,0],gR:[3,0],lean:0};S.held=0;S.done=false;S.stoodAt=S.t}
 const canSit=()=>S.mode==='pose'&&!S.sitting&&(S.done||S.mt>60);
-function sit(){if(!canSit())return;S.sitting=true;up();S.goal=cp(BOW);S.nextMode='reflect';S.nextAt=S.t+3.2}
+function sit(){if(!canSit())return;S.sitting=true;up();S.goal=cp(BOW);S.nextMode='reflect';S.nextAt=S.t+4.8}
 function arrive(){const p=POSES[S.pose];standTall();if(p.start){S.goal=cp(p.start);S.stoodAt=-99}}
 function ground(){if(S.drag)return;const g=S.goal,b=fk(g,0),d=b.fR[1]-b.fL[1];if(Math.abs(d)<1||Math.abs(d)>0.35*G.u)return;
  const low=d>0?['fR','gR','hR',0]:['fL','gL','hL',1],high=d>0?['fL','gL','hL',1]:['fR','gR','hR',0],bot=Math.max(b.fR[1],b.fL[1]),top=Math.min(b.fR[1],b.fL[1]);
@@ -310,12 +310,13 @@ function draw(now,sc){scene(S.level);if(S.shift===null)S.shift=restShift(disp())
  aura(b,S.level);
  if(lv)['haL','haR','fL','fR','head'].forEach((k,i)=>{const p=sc.g[k];ctx.fillStyle=sc.per[i]>0.8?'#ffd58a':'rgba(243,239,250,.35)';ctx.beginPath();ctx.arc(p[0],p[1],4,0,7);ctx.fill()});
  body(b,false,S.level);
- if(S.shoes)S.shoes.forEach(s=>{if(!s.at&&!s.rest){const f=b[s.side>0?'fR':'fL'];s.foot=f;shoe(f[0],f[1],s.side)}});
- if(far)ctx.restore();if(lv&&!S.sitting)handles(b,now);
+ if(S.shoes)S.shoes.forEach(s=>{const f=b[s.side>0?'fR':'fL'];s.foot=f;if(!s.at&&!s.rest)shoe(f[0],f[1],s.side)});
+ if(far)ctx.restore();
+ if(S.dim>0.01){ctx.fillStyle='rgba(10,8,24,'+(0.5*S.dim).toFixed(3)+')';ctx.fillRect(0,0,W,H)}if(lv&&!S.sitting)handles(b,now);
  if(canSit()&&!S.drag){const h=b.head,a=0.35+0.3*Math.sin(now*2.2),y0=h[1]+G.hr+14,y1=y0+0.55*G.u+6*Math.sin(now*2.2);ctx.strokeStyle='rgba(255,213,138,'+a.toFixed(2)+')';ctx.lineWidth=2;ctx.setLineDash([3,6]);
   ctx.beginPath();ctx.moveTo(h[0]+G.hr+18,y0-G.hr);ctx.lineTo(h[0]+G.hr+18,y1);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(h[0]+G.hr+11,y1-8);ctx.lineTo(h[0]+G.hr+18,y1);ctx.lineTo(h[0]+G.hr+25,y1-8);ctx.stroke()}
  if(S.drag&&S.edge&&S.ptr){const p=b[S.drag.key];ctx.setLineDash([3,6]);ctx.strokeStyle='rgba(255,213,138,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(S.ptr[0],S.ptr[1]);ctx.stroke();ctx.setLineDash([])}}
-const SETTLE=3.5,still=()=>S.mode==='enter'||S.mode==='welcome'||S.mode==='reflect'||S.mode==='close'||(S.mode==='breathe'&&S.mt<SETTLE);
+const SETTLE=3.5,still=()=>S.mode==='enter'||S.mode==='leave'||S.mode==='gone'||S.mode==='welcome'||S.mode==='reflect'||S.mode==='close'||(S.mode==='breathe'&&S.mt<SETTLE);
 function breathe(dt){const ph=PATS[S.pat].ph;
  if(still()){S.level+=(0-S.level)*Math.min(1,dt*1.2);S.phase=0;S.pt=0;S.inh=false;S.sync+=(0.5-S.sync)*Math.min(1,dt);$('breath').style.setProperty('--p',0);
   $('phase').textContent='Settle in';$('sync').textContent='The light begins in a moment';return}
@@ -358,9 +359,17 @@ function intro(t,dt){const R=room(),u=G.u;S.doorO=seg(t,IN.open)*(1-seg(t,IN.clo
  if(l>0)tp=mix(STAND,{aL:[26,-10],aR:[34,-6],gL:[24,78],gR:[3,4],lean:5},l);
  if(k>0)tp=mix(STAND,{aL:[16,-14],aR:[40,-30],gL:[6,14],gR:[6,14],lean:7},k);
  const q=Math.min(1,dt*9),c=S.cur;LIMBS.forEach(n=>{c[n]=[c[n][0]+(tp[n][0]-c[n][0])*q,c[n][1]+(tp[n][1]-c[n][1])*q]});c.lean+=(tp.lean-c.lean)*q;S.goal=cp(c);
- S.shoes.forEach(s=>{if(t<s.off)return;if(!s.from)s.from=s.foot?[...s.foot]:[...s.to];const f=sm((t-s.off)/0.55);if(f>=1){s.rest=true;return}
+ const back=S.mode==='leave',sp=shoeSpots(R);S.shoes.forEach((s,i)=>{if(back){s.to=sp[i];s.from=s.foot?[...s.foot]:sp[i];if(t<s.off){s.rest=false;s.at=null;return}}if(t<s.off)return;if(!s.from)s.from=s.foot?[...s.foot]:[...s.to];const f=sm((t-s.off)/0.55);if(f>=1){s.rest=true;s.at=null;return}s.rest=false;
   s.at=[s.from[0]+(s.to[0]-s.from[0])*f,s.from[1]+(s.to[1]-s.from[1])*f-0.45*u*Math.sin(Math.PI*f)]});
  return false}
+// Closing, the opening in reverse: stand, walk to the shoes, put them on, roll up the mat,
+// walk back out through the door. About fourteen seconds; the room dims as the door shuts.
+const OUT0=IN.sit+1.8;
+function outro(T,dt){const t=OUT0-T;S.doorA=Math.min(1,S.doorA+dt*0.6);
+ if(t>=IN.toMat[1]){S.goal=cp(STAND);ease(dt);S.doorO=0;return false}
+ if(t<=0){S.fa=0;S.doorO=0;return true}
+ intro(t,dt);S.doorO=sm((IN.walk[1]+0.8-t)/0.9)*sm(t/1.0);return false}
+function leaveStart(){S.shoes=[{side:1,off:IN.shoeR[0]+0.55,rest:true},{side:-1,off:IN.shoeL[0]+0.55,rest:true}];S.vel=null}
 let cycleBest=0;
 function endCycle(){if(S.mode==='breathe'){if(S.breaths<3){S.breaths++;if(S.breaths===3){S.nextMode='pose';S.nextAt=S.t+2.5}}return}
  if(!live()||S.done)return;const p=POSES[S.pose],req=0.78+0.12*S.flex,honest=cycleBest>=0.5&&S.t-S.lastEdge<15;
@@ -382,7 +391,8 @@ function ui(sc){const p=POSES[S.pose],br=S.mode==='breathe';$('pname').textConte
  $('flexv').textContent=S.flex<0.2?'first days':S.flex<0.6?'a few weeks':'many weeks';$('openv').textContent='Body opening today: '+Math.round(S.open*100)+'%';$('focusv').textContent='Focus: '+Math.round(S.focus*100)+'%'}
 let last=performance.now(),sayT=0;
 function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;S.t+=dt;S.mt+=dt;if(S.nextAt&&S.t>=S.nextAt){S.nextAt=0;go(S.nextMode||'pose')}if(W&&H){breathe(dt);
- if(S.mode==='enter'){if(S.inNeed){S.inNeed=false;enterStart();S.mt=0}if(intro(S.mt,dt))ease(dt);if(S.mt>=IN.end){enterEnd();go('welcome')}}else{ease(dt);if(S.doorA>0.35)S.doorA=Math.max(0.35,S.doorA-dt*0.5)}mind(dt);
+ const dimT=S.mode==='gone'?0.75:S.mode==='leave'?(S.mt>OUT0-1?0.75:0.15):S.sitting||S.mode==='reflect'||S.mode==='close'?0.22:0;S.dim=(S.dim||0)+(dimT-(S.dim||0))*Math.min(1,dt*0.6);
+ if(S.mode==='gone'){}else if(S.mode==='leave'){if(outro(S.mt,dt))go('gone')}else if(S.mode==='enter'){if(S.inNeed){S.inNeed=false;enterStart();S.mt=0}if(intro(S.mt,dt))ease(dt);if(S.mt>=IN.end){enterEnd();go('welcome')}}else{ease(dt);if(S.doorA>0.35)S.doorA=Math.max(0.35,S.doorA-dt*0.5)}mind(dt);
  if(!S.drag){const tgt=restShift(disp());S.shift=S.shift===null?tgt:S.shift+(tgt-S.shift)*Math.min(1,dt*6)}
  if(S.drag&&S.ptr){const e=solve(S.drag.key,S.ptr);S.edge=e;if(e)S.lastEdge=S.t}
  const sc=score();cycleBest=Math.max(cycleBest,sc.s);if(live())S.intro=(S.intro||0)+dt;if(S.intro>11)S.seen[POSES[S.pose].id]=true;draw(now/1000,sc);ui(sc)}
@@ -419,13 +429,13 @@ const card=$('card');let cardT=0;
 function cardIn(){clearTimeout(cardT);card.hidden=false;card.classList.remove('out');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
 function cardOut(){if(card.hidden||card.classList.contains('out'))return;card.classList.add('out');cardT=setTimeout(()=>{card.hidden=true;card.classList.remove('out')},450)}
 new MutationObserver(cardIn).observe(card,{childList:true});
-function steps(){const i=STEPS.findIndex(s=>s[0]===S.mode);$('steps').innerHTML=STEPS.map((s,j)=>'<li'+(j===i?' aria-current="step"':j<i?' class="past"':'')+'>'+s[1]+'</li>').join('')}
+function steps(){const i=S.mode==='leave'||S.mode==='gone'?STEPS.length:STEPS.findIndex(s=>s[0]===S.mode);$('steps').innerHTML=STEPS.map((s,j)=>'<li'+(j===i?' aria-current="step"':j<i?' class="past"':'')+'>'+s[1]+'</li>').join('')}
 let lock=null;
 async function awake(){const want=(S.mode==='breathe'||S.mode==='pose')&&document.visibilityState==='visible';
  try{if(want&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}else if(!want&&lock){await lock.release();lock=null}}catch(e){lock=null}}
 document.addEventListener('visibilitychange',awake);
-function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flow=m!=='free',cm=m==='welcome'||m==='reflect'||m==='close',quiet=cm||m==='enter';
- if(m!=='enter'&&S.depth<1)enterEnd();$('skip').hidden=m!=='enter';
+function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flow=m!=='free',cm=m==='welcome'||m==='reflect'||m==='close'||m==='gone',quiet=cm||m==='enter'||m==='leave';
+ if(m!=='enter'&&m!=='leave'&&m!=='gone'&&(S.depth<1||S.fa<1)){enterEnd();if(S.mode!=='free')S.cur=cp(SEAT)}$('skip').hidden=m!=='enter';
  $('poses').classList.toggle('hide',flow);$('sub').classList.toggle('hide',flow);$('steps').classList.toggle('hide',!flow);
  document.querySelector('.guide').classList.toggle('fade',quiet);document.querySelector('.meter').classList.toggle('fade',quiet);document.querySelector('.bar').classList.toggle('rest',quiet);
  if(m==='enter')S.inNeed=true;
@@ -439,16 +449,25 @@ function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flo
    '<p>Saved only on this device.</p><div class="acts"><button class="primary" data-act="keep">Keep it</button><button class="link" data-act="close">Skip</button></div>';setTimeout(()=>$('gin')&&$('gin').focus({preventScroll:true}),50)}
  if(m==='close'){S.goal=cp(BOW);if(S.last!==today()){S.days++;S.gDays++;S.last=today()}save();const mins=Math.max(1,Math.round((S.t-S.t0)/60));
   card.innerHTML='<h2>Namaste</h2><p>Palms together at your heart, a small bow. The light in me honors the light in you.</p><p class="q">Day '+S.days+'. Three breaths in Easy seat, then '+p.name+'. About '+mins+' minute'+(mins>1?'s':'')+'.</p>'+
-   (S.gift?'<p class="gift">&ldquo;'+esc(S.gift)+'&rdquo;</p>':'')+'<div class="ghead" style="justify-content:center">'+av(gd(),40)+'<p>'+gd().bye+'</p></div><div class="acts"><button class="primary" data-act="free">Move freely</button></div>'+
+   (S.gift?'<p class="gift">&ldquo;'+esc(S.gift)+'&rdquo;</p>':'')+'<div class="ghead" style="justify-content:center">'+av(gd(),40)+'<p>'+gd().bye+'</p></div><div class="acts"><button class="primary" data-act="leave">Roll up the mat</button><button class="link" data-act="free">Move freely</button></div>'+
    (S.grat.length>1?'<details><summary>Your thank-yous</summary><ul>'+S.grat.slice(0,10).map(g=>'<li>'+esc(g.t)+'</li>').join('')+'</ul></details>':'')}
+ if(m==='leave')leaveStart();
+ if(m==='gone')card.innerHTML='<h2>Until tomorrow</h2><div class="ghead" style="justify-content:center">'+av(gd(),40)+'<p>'+gd().bye+'</p></div><p>Day '+S.days+' is done. The mat is rolled up and waiting.</p><div class="acts"><button class="link" data-act="enter">Come back in</button></div>';
  if(m==='free'){standTall();chips()}}
 const weekDone=()=>S.gDays>=7&&S.last!==today();
 function welcome(){const g=gd(),hr=new Date().getHours(),done=S.last===today(),q=POSES[S.flowPose],n=S.gDays+(done?0:1);
  card.innerHTML='<h2>'+(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+'</h2><div class="ghead">'+av(g,56)+'<p>'+(done?'Back again today? Coming back is always welcome.':g.hello(n,n===1,n===7))+'</p></div>'+
   '<p>About three minutes: three slow breaths, today\'s pose ('+q.name+'), and one small thank-you.</p><p class="q">How are you arriving today?</p><div class="chips" role="group" aria-label="How you feel">'+
   MOODS.map((x,i)=>'<button class="chip" data-m="'+i+'" aria-pressed="false">'+x[0]+'</button>').join('')+'</div><p id="mline" aria-live="polite">&nbsp;</p>'+
-  '<div class="acts"><button class="primary" data-act="breathe">Begin</button><button class="link" data-act="free">Just move freely</button></div>'+
+  '<div class="acts"><button class="link" data-act="mstep">Not sure today</button><button class="link" data-act="free">Just move freely</button></div>'+
   '<div class="acts"><button class="link" data-act="guides">Meet the other guides</button></div>'}
+// Second welcome step: choose the mantra to carry, then Begin.
+function mantraStep(line){const list=MANTRAS.includes(S.mantra)?MANTRAS:[S.mantra,...MANTRAS];
+ card.innerHTML='<h2>A mantra for today</h2><p class="q">'+esc(line||'However you are arriving is fine.')+'</p><p>A few words to come back to when your mind wanders. They will rest at the foot of the mat.</p>'+
+  '<div class="chips" role="group" aria-label="Mantras">'+list.map(m=>'<button class="chip" data-mt="'+esc(m)+'" aria-pressed="'+(m===S.mantra)+'">'+esc(m)+'</button>').join('')+'</div>'+
+  '<div class="row"><input id="wown" maxlength="48" placeholder="Or write your own" aria-label="Write your own mantra"></div>'+
+  '<div class="acts"><button class="primary" data-act="begin">Begin</button><button class="link" data-act="back">Back</button></div>'}
+const begin=()=>{const v=($('wown')?.value||'').trim();if(v)setM(v);go('breathe')};
 function picker(){const wd=S.guide!=null&&weekDone(),cur=S.guide;
  card.innerHTML='<h2>'+(wd?'A new week':'Choose a guide for this week')+'</h2><p>'+(wd?'Your week with '+gd().name+' is complete. Stay together, or meet someone new.':'Each guide talks you through in their own way. You will practice together for a week, then you can stay or switch.')+'</p>'+
   '<div class="gpick" role="group" aria-label="Guides">'+GUIDES.map((g,i)=>'<button class="gbtn" data-g="'+i+'" aria-pressed="'+(i===cur)+'">'+av(g,48)+'<div><strong>'+(wd&&i===cur?'Stay with '+g.name:g.name)+'</strong><span>'+g.about+'</span></div></button>').join('')+'</div>'+
@@ -456,10 +475,11 @@ function picker(){const wd=S.guide!=null&&weekDone(),cur=S.guide;
 function pickGuide(i){if(i!==S.guide||weekDone())S.gDays=0;S.guide=i;save();$('gav').innerHTML=av(gd(),30);$('gav').title='Your guide, '+gd().name;welcome()}
 const keepGift=()=>{const v=($('gin')?.value||'').trim();if(v){S.grat=[{d:today(),t:v},...S.grat].slice(0,60);S.gift=v}go('close')};
 card.addEventListener('click',ev=>{const mb=ev.target.closest('[data-m]');if(mb){const x=MOODS[+mb.dataset.m];card.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b===mb));
-  if(x[1]!==null){S.pat=x[1];save();chips()}$('mline').textContent=x[2];return}
+  if(x[1]!==null){S.pat=x[1];save();chips()}$('mline').textContent=x[2];clearTimeout(S.mT);S.mT=setTimeout(()=>{if(S.mode==='welcome'&&$('mline'))mantraStep(x[2])},1300);return}
+ const mt=ev.target.closest('[data-mt]');if(mt){setM(mt.dataset.mt);card.querySelectorAll('[data-mt]').forEach(b=>b.setAttribute('aria-pressed',b===mt));return}
  const gb=ev.target.closest('[data-g]');if(gb){pickGuide(+gb.dataset.g);return}
- const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='keep')keepGift();else if(a==='guides')picker();else if(a==='back')welcome();else go(a)});
-card.addEventListener('keydown',ev=>{if(ev.target.id==='gin'&&ev.key==='Enter')keepGift()});
+ const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='keep')keepGift();else if(a==='mstep')mantraStep();else if(a==='begin')begin();else if(a==='guides')picker();else if(a==='back')welcome();else go(a)});
+card.addEventListener('keydown',ev=>{if(ev.target.id==='gin'&&ev.key==='Enter')keepGift();if(ev.target.id==='wown'&&ev.key==='Enter')begin()});
 $('next').addEventListener('click',sit);$('daily').addEventListener('click',()=>go('welcome'));
 $('skip').addEventListener('click',skipIn);
 chips();S.cur=cp(SEAT);S.goal=cp(SEAT);if(matchMedia('(prefers-reduced-motion: reduce)').matches){S.doorA=0;go('welcome')}else go('enter');requestAnimationFrame(frame);
