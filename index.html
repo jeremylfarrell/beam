@@ -94,8 +94,11 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 .hide{display:none!important}
 .bar.hands #breath{opacity:0;visibility:hidden;pointer-events:none;width:0;margin-right:-20px}
 #breath{transition:opacity .7s ease,visibility .7s,width .7s ease,margin .7s ease}
-.bcue{position:absolute;z-index:2;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:14px;color:var(--soft);white-space:nowrap;pointer-events:none;display:none}
-@media(max-width:600px){.bar.off{display:none}.stage.posing .bcue{display:block}}
+.bcue{--lv:0;position:absolute;z-index:2;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:14px;color:var(--soft);white-space:nowrap;pointer-events:none;display:none;align-items:center;gap:10px}
+.bglow{flex:none;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#fff6dc,var(--gold) 55%,rgba(255,213,138,0) 75%);
+ transform:scale(calc(.55 + .75*var(--lv)));opacity:calc(.3 + .5*var(--lv));box-shadow:0 0 calc(4px + 14px*var(--lv)) rgba(255,213,138,.45)}
+.stage.posing .bcue{display:flex}.bar.off .phase{display:none}
+@media(max-width:600px){.bar.off{display:none}}
 .tip{position:absolute;z-index:4;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 16px;font-size:14px;white-space:nowrap;max-width:calc(100% - 24px);animation:soft .8s ease both}
 .tip .link{padding:6px 8px}
 .tip[hidden]{display:none}
@@ -170,7 +173,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
   <div class="card" id="card" hidden></div>
   <button class="link skip" id="skip" hidden>Skip</button>
   <div class="tip" id="tip" hidden><span>Drag a gold ring toward the faint outline.</span><button class="link" id="tipok">Got it</button></div>
-  <div class="bcue" id="bcue" aria-live="off"></div>
+  <div class="bcue" id="bcuew" aria-hidden="true"><span class="bglow"></span><span id="bcue"></span></div>
   <button class="mantra" id="mantra" aria-label="Your mantra. Tap to change it.">I am here</button>
   <div class="mpanel" id="mpanel" hidden>
     <h2>Your mantra</h2>
@@ -473,7 +476,7 @@ function ui(sc){const p=POSES[S.pose],br=S.mode==='breathe';$('pname').textConte
  $('score').textContent=br?Math.min(3,S.breaths+1)+' of 3':S.pct?Math.round(sc.s*100)+'%':word;$('score').nextSibling.textContent=br?'breaths':S.pct?'close to the pose':'';$('stand').hidden=br;
  $('held').textContent=br?'':S.done?'Complete for today':S.held?'Breaths held: '+S.held+' of 3':'';
  const nx=$('next');nx.hidden=!canSit();
- const tipOn=live()&&!S.tut&&!S.sitting&&!S.done&&S.mt>1.5,tp=$('tip');if(tp.hidden===tipOn){tp.hidden=!tipOn;if(tipOn)S.tipKey=null}S.wantSay=words(sc);const sy=$('say');$('bcue').textContent=S.mode!=='pose'||S.sitting?'':['Breathe in · pause','Hold · pause','Breathe out · move','Rest'][S.phase];
+ const tipOn=live()&&!S.tut&&!S.sitting&&!S.done&&S.mt>1.5,tp=$('tip');if(tp.hidden===tipOn){tp.hidden=!tipOn;if(tipOn)S.tipKey=null}S.wantSay=words(sc);const sy=$('say');$('bcuew').style.setProperty('--lv',S.level.toFixed(3));$('bcue').textContent=S.mode!=='pose'||S.sitting?'':['Breathe in · pause','Hold · pause','Breathe out · move','Rest'][S.phase];
  if(S.wantSay!==sy.textContent&&!sayT){if(!sy.textContent)sy.textContent=S.wantSay;else{sy.style.opacity=0;sayT=setTimeout(()=>{sy.textContent=S.wantSay;sy.style.opacity=1;sayT=0},260)}}
  $('flexv').textContent=S.flex<0.2?'first days':S.flex<0.6?'a few weeks':'many weeks';$('openv').textContent='Body opening today: '+Math.round(S.open*100)+'%';$('focusv').textContent='Focus: '+Math.round(S.focus*100)+'%'}
 let last=performance.now(),sayT=0;
