@@ -87,6 +87,15 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 .primary:hover{filter:brightness(1.06)}
 .meter .primary{margin-top:10px;font-size:15px;padding:10px 18px}
 .hide{display:none!important}
+.guide,.meter,#breath,.phase,.pat{transition:opacity .7s ease,visibility .7s}
+.fade,.bar.rest #breath,.bar.rest .phase,.bar.rest .pat{opacity:0;visibility:hidden;pointer-events:none}
+.say{transition:opacity .25s ease}
+.card{animation:cardIn .7s cubic-bezier(.2,.7,.2,1) both}
+.card.out{animation:cardOut .45s ease both}
+#next:not([hidden]){animation:soft 1s ease both}
+@keyframes soft{from{opacity:0}to{opacity:1}}
+@keyframes cardIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes cardOut{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-6px)}}
 .gav{display:inline-block;vertical-align:middle;margin-right:8px;line-height:0}
 .gav svg,.ghead svg,.gbtn svg{border-radius:50%;flex:none}
 .ghead{display:flex;gap:14px;align-items:center;text-align:left;margin:0 0 14px}
@@ -98,7 +107,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 .gbtn strong{font:600 16px Lexend,sans-serif}
 .gbtn span{display:block;color:var(--soft);font-size:14px;line-height:1.35}
 @media(max-width:600px){header{padding-top:max(8px,env(safe-area-inset-top))}.card h2{font-size:22px}.card{padding:18px 16px 14px}.mantra{bottom:44px}.chips{margin-left:0;width:100%}.guide{top:6px;padding:10px 12px}.meter{top:42%}.say{font-size:14px}#breath{width:72px;height:72px}}
-@media(prefers-reduced-motion:reduce){#breath{transition:none}}
+@media(prefers-reduced-motion:reduce){#breath,.guide,.meter,.phase,.pat,.say{transition:none}.card,.card.out{animation-duration:.01s}}
 </style>
 </head>
 <body>
@@ -218,7 +227,14 @@ function ground(){if(S.drag)return;const g=S.goal,b=fk(g,0),d=b.fR[1]-b.fL[1];if
  const low=d>0?['fR','gR','hR',0]:['fL','gL','hL',1],high=d>0?['fL','gL','hL',1]:['fR','gR','hR',0],bot=Math.max(b.fR[1],b.fL[1]),top=Math.min(b.fR[1],b.fL[1]);
  const H=b[high[2]],x=b[high[0]][0];if(Math.hypot(x-H[0],bot-H[1])<=2*G.u-2){const r=limbIK(H,0,high[3],[x,bot],G.L1,G.L2);g[high[1]]=[r[0],r[1]];return}
  const r=limbIK(b[low[2]],0,low[3],[b[low[0]][0],top],G.L1,G.L2);g[low[1]]=[r[0],r[1]]}
-function ease(dt){const k=Math.min(1,dt*12),c=S.cur,g=S.goal;['aL','aR','gL','gR'].forEach(n=>{c[n]=[c[n][0]+(g[n][0]-c[n][0])*k,c[n][1]+nb(g[n][1]-c[n][1])*k]});c.lean+=(g.lean-c.lean)*k;
+// While a ring is held the body follows the finger closely; otherwise it glides on a soft spring
+// (critically damped, about a second and a half), so moving between seat, standing and bow feels unhurried.
+const LIMBS=['aL','aR','gL','gR'];
+function ease(dt){const c=S.cur,g=S.goal,V=S.vel||(S.vel={aL:[0,0],aR:[0,0],gL:[0,0],gR:[0,0],lean:0});
+ if(S.drag){const k=Math.min(1,dt*12);LIMBS.forEach(n=>{c[n]=[c[n][0]+(g[n][0]-c[n][0])*k,c[n][1]+nb(g[n][1]-c[n][1])*k];V[n]=[0,0]});c.lean+=(g.lean-c.lean)*k;V.lean=0}
+ else{const w=3.4,st=(x,d,v)=>{v+=(w*w*d-2*w*v)*dt;return[x+v*dt,v]};
+  LIMBS.forEach(n=>{const a=st(c[n][0],g[n][0]-c[n][0],V[n][0]),b=st(c[n][1],nb(g[n][1]-c[n][1]),V[n][1]);c[n]=[a[0],b[0]];V[n]=[a[1],b[1]]});
+  const l=st(c.lean,g.lean-c.lean,V.lean);c.lean=l[0];V.lean=l[1]}
  ground();
  const b=fk(c,0),u=G.u,liftR=b.fR[1]<b.fL[1]-0.25*u?clamp((b.fL[1]-b.fR[1])/(1.2*u),0,1):0,liftL=b.fL[1]<b.fR[1]-0.25*u?clamp((b.fR[1]-b.fL[1])/(1.2*u),0,1):0;
  let reach=0;if(S.drag&&S.edge==='arm')reach=S.drag.key==='haR'?10:-10;
@@ -276,7 +292,11 @@ function draw(now,sc){scene(S.level);if(S.shift===null)S.shift=restShift(disp())
  if(canSit()&&!S.drag){const h=b.head,a=0.35+0.3*Math.sin(now*2.2),y0=h[1]+G.hr+14,y1=y0+0.55*G.u+6*Math.sin(now*2.2);ctx.strokeStyle='rgba(255,213,138,'+a.toFixed(2)+')';ctx.lineWidth=2;ctx.setLineDash([3,6]);
   ctx.beginPath();ctx.moveTo(h[0]+G.hr+18,y0-G.hr);ctx.lineTo(h[0]+G.hr+18,y1);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(h[0]+G.hr+11,y1-8);ctx.lineTo(h[0]+G.hr+18,y1);ctx.lineTo(h[0]+G.hr+25,y1-8);ctx.stroke()}
  if(S.drag&&S.edge&&S.ptr){const p=b[S.drag.key];ctx.setLineDash([3,6]);ctx.strokeStyle='rgba(255,213,138,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(S.ptr[0],S.ptr[1]);ctx.stroke();ctx.setLineDash([])}}
-function breathe(dt){const ph=PATS[S.pat].ph;S.pt+=dt;let guard=0;while(S.pt>=ph[S.phase]&&guard++<8){S.pt-=ph[S.phase];const prev=S.phase;S.phase=(S.phase+1)%4;if(prev>=2&&S.phase===0)endCycle()}
+const SETTLE=3.5,still=()=>S.mode==='welcome'||S.mode==='reflect'||S.mode==='close'||(S.mode==='breathe'&&S.mt<SETTLE);
+function breathe(dt){const ph=PATS[S.pat].ph;
+ if(still()){S.level+=(0-S.level)*Math.min(1,dt*1.2);S.phase=0;S.pt=0;S.inh=false;S.sync+=(0.5-S.sync)*Math.min(1,dt);$('breath').style.setProperty('--p',0);
+  $('phase').textContent='Settle in';$('sync').textContent='The light begins in a moment';return}
+ S.pt+=dt;let guard=0;while(S.pt>=ph[S.phase]&&guard++<8){S.pt-=ph[S.phase];const prev=S.phase;S.phase=(S.phase+1)%4;if(prev>=2&&S.phase===0)endCycle()}
  const f=ph[S.phase]?S.pt/ph[S.phase]:1;S.level=S.phase===0?f:S.phase===1?1:S.phase===2?1-f:0;
  if(S.phase===0&&S.pt<dt*1.5&&!S.hold)S.inh=false;if(S.hold&&S.phase<2)S.inh=true;
  const ok=(S.phase<2?S.hold:(!S.hold&&S.inh))?1:0;S.sync+=(ok-S.sync)*Math.min(1,dt*0.8);
@@ -301,7 +321,7 @@ function endCycle(){if(S.mode==='breathe'){if(S.breaths<3){S.breaths++;if(S.brea
   const end=S.mode==='pose'?' '+gd().done:' Namaste.';
   S.doneMsg=(cycleBest>=req?'You found '+p.name+'.'+(S.mode==='pose'?'':' Palms together, a slow bow.'):'That is your '+p.name+' for today. A close, honest version counts.')+end}}else S.held=0;cycleBest=0}
 function words(sc){const p=POSES[S.pose];
- if(S.mode==='breathe')return S.breaths>=3?'Good. Now come up to standing, slowly.':S.mt<4.5?gd().seat:S.mt<10?'Sit cross-legged, on a cushion, or on a chair. Let your hands rest and your spine grow tall.':S.phase>=2?'Long and slow out. Let the shoulders drop.':'Hold the circle as the light grows. Breathe in through the nose.';
+ if(S.mode==='breathe')return S.breaths>=3?'Good. Now come up to standing, slowly.':S.mt<SETTLE+2?gd().seat:S.mt<SETTLE+8?'Sit cross-legged, on a cushion, or on a chair. Let your hands rest and your spine grow tall.':S.phase>=2?'Long and slow out. Let the shoulders drop.':'Hold the circle as the light grows. Breathe in through the nose.';
  if(S.sitting)return 'Lower down slowly. Cross your legs, palms together at your heart.';
  if(S.done)return S.doneMsg;if(S.edge&&S.t-S.lastEdge<2.5)return EDGE[S.edge];if(S.t-(S.lifting??-99)<2)return 'Lift through the crown of your head. The legs straighten beneath you.';
  if(S.t-(S.stoodAt??-99)<3&&S.seen[p.id])return 'Back to standing tall. Feet grounded, crown lifting.';
@@ -310,9 +330,10 @@ function words(sc){const p=POSES[S.pose];
 function ui(sc){const p=POSES[S.pose],br=S.mode==='breathe';$('pname').textContent=br?'Easy seat':p.name;$('pskt').textContent=br?'Sukhasana':p.skt;$('revisit').hidden=br;
  $('score').textContent=br?Math.min(3,S.breaths+1)+' of 3':Math.round(sc.s*100)+'%';$('score').nextSibling.textContent=br?'breaths':'close to the pose';$('stand').hidden=br;
  $('held').textContent=br?'':S.done?'Complete for today':S.held?'Breaths held: '+S.held+' of 3':'';
- const nx=$('next');nx.hidden=!canSit();const w=words(sc);if($('say').textContent!==w)$('say').textContent=w;
+ const nx=$('next');nx.hidden=!canSit();S.wantSay=words(sc);const sy=$('say');
+ if(S.wantSay!==sy.textContent&&!sayT){if(!sy.textContent)sy.textContent=S.wantSay;else{sy.style.opacity=0;sayT=setTimeout(()=>{sy.textContent=S.wantSay;sy.style.opacity=1;sayT=0},260)}}
  $('flexv').textContent=S.flex<0.2?'first days':S.flex<0.6?'a few weeks':'many weeks';$('openv').textContent='Body opening today: '+Math.round(S.open*100)+'%';$('focusv').textContent='Focus: '+Math.round(S.focus*100)+'%'}
-let last=performance.now();
+let last=performance.now(),sayT=0;
 function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;S.t+=dt;S.mt+=dt;if(S.nextAt&&S.t>=S.nextAt){S.nextAt=0;go(S.nextMode||'pose')}if(W&&H){breathe(dt);ease(dt);mind(dt);
  if(!S.drag){const tgt=restShift(disp());S.shift=S.shift===null?tgt:S.shift+(tgt-S.shift)*Math.min(1,dt*6)}
  if(S.drag&&S.ptr){const e=solve(S.drag.key,S.ptr);S.edge=e;if(e)S.lastEdge=S.t}
@@ -343,7 +364,11 @@ $('mchips').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(
 $('muse').addEventListener('click',()=>{setM($('mown').value);$('mown').value=''});$('mown').addEventListener('keydown',ev=>{if(ev.key==='Enter'){setM($('mown').value);$('mown').value=''}});
 const addT=()=>{const t=$('mthought').value.trim();if(!t)return;S.mine=[t,...S.mine.filter(x=>x!==t)].slice(0,8);save();$('mthought').value='';spawn(t)};
 $('madd').addEventListener('click',addT);$('mthought').addEventListener('keydown',ev=>{if(ev.key==='Enter')addT()});
-const card=$('card');
+const card=$('card');let cardT=0;
+// Cards fade up when they appear or change, and fade away when the practice moves on.
+function cardIn(){clearTimeout(cardT);card.hidden=false;card.classList.remove('out');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
+function cardOut(){if(card.hidden||card.classList.contains('out'))return;card.classList.add('out');cardT=setTimeout(()=>{card.hidden=true;card.classList.remove('out')},450)}
+new MutationObserver(cardIn).observe(card,{childList:true});
 function steps(){const i=STEPS.findIndex(s=>s[0]===S.mode);$('steps').innerHTML=STEPS.map((s,j)=>'<li'+(j===i?' aria-current="step"':j<i?' class="past"':'')+'>'+s[1]+'</li>').join('')}
 let lock=null;
 async function awake(){const want=(S.mode==='breathe'||S.mode==='pose')&&document.visibilityState==='visible';
@@ -351,8 +376,9 @@ async function awake(){const want=(S.mode==='breathe'||S.mode==='pose')&&documen
 document.addEventListener('visibilitychange',awake);
 function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flow=m!=='free',cm=m==='welcome'||m==='reflect'||m==='close';
  $('poses').classList.toggle('hide',flow);$('sub').classList.toggle('hide',flow);$('steps').classList.toggle('hide',!flow);
- document.querySelector('.guide').classList.toggle('hide',cm);document.querySelector('.meter').classList.toggle('hide',cm);
- S.thoughts.forEach(t=>t.el.remove());S.thoughts=[];card.hidden=!cm;steps();const p=POSES[S.flowPose];
+ document.querySelector('.guide').classList.toggle('fade',cm);document.querySelector('.meter').classList.toggle('fade',cm);document.querySelector('.bar').classList.toggle('rest',cm);
+ S.thoughts.forEach(t=>{t.el.style.transition='opacity .6s';t.el.style.opacity=0;setTimeout(()=>t.el.remove(),650)});S.thoughts=[];
+ if(!cm)cardOut();steps();$('say').textContent='';const p=POSES[S.flowPose];
  $('gav').innerHTML=av(gd(),30);$('gav').title='Your guide, '+gd().name;
  if(m==='welcome'){S.flowPose=S.days%POSES.length;S.gift='';S.goal=cp(SEAT);if(S.guide==null||weekDone())picker();else welcome()}
  if(m==='breathe'){S.t0=S.t;S.breaths=0;S.phase=0;S.pt=0;S.inh=false;S.goal=cp(SEAT)}
