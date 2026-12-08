@@ -1,8 +1,10 @@
-# Shape the Pose
+# Beam
 
-An early prototype of a three-minute daily wellness practice. A guide welcomes you, you breathe in Easy
-seat, shape a soft figure into the day's yoga pose by dragging its hands, elbows, knees, feet and head,
-then sit, name one small thank-you and close with Namaste.
+Breathing and asana meditation.
+
+An early prototype of a five-minute daily wellness practice. A guide welcomes you, you breathe in Easy
+seat, shape a soft figure into the day's yoga pose by dragging the gold rings that pose offers, rest
+for three closing breaths, name one small thank-you and close with Namaste.
 
 It is a single web page (`index.html`) that can be installed on a phone:
 

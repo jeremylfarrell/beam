@@ -1,7 +1,7 @@
 {
-  "name": "Shape the Pose",
-  "short_name": "Shape the Pose",
-  "description": "A three-minute daily practice: breathe, shape a yoga pose, say one small thank-you.",
+  "name": "Beam",
+  "short_name": "Beam",
+  "description": "Beam: breathing and asana meditation. A short daily practice: breathe, shape a yoga pose, rest, and say one small thank-you.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

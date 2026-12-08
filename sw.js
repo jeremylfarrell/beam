@@ -1,8 +1,8 @@
-// Offline support for Shape the Pose.
+// Offline support for Beam.
 // The app's own files are kept on the phone so it opens without a connection;
 // each launch also fetches fresh copies in the background, so an update shows up the next time.
 // Bump VERSION when files are added or removed.
-const VERSION = 'stp-2';
+const VERSION = 'stp-3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   './icon-maskable-512.png', './apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
