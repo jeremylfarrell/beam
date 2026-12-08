@@ -109,6 +109,15 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 .gbtn[aria-pressed=true]{border-color:var(--gold);background:rgba(255,213,138,.07)}
 .gbtn strong{font:600 16px Lexend,sans-serif}
 .gbtn span{display:block;color:var(--soft);font-size:14px;line-height:1.35}
+.pthumb{display:block;margin:2px auto 8px}
+.card .skt{color:var(--soft);font-weight:400}
+.plib{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.plib .q{margin-bottom:10px}
+.plist{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pv{background:transparent;border:1px solid var(--line);border-radius:12px;padding:8px 2px;color:var(--ink);font:600 13px "Nunito Sans",sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
+.pv small{color:var(--soft);font-weight:400;font-size:12px}
+.pv:disabled{opacity:.4;cursor:default}
+.pv[aria-pressed=true]{border-color:var(--gold);background:rgba(255,213,138,.07)}
 @media(max-width:600px){header{padding-top:max(8px,env(safe-area-inset-top))}.card h2{font-size:22px}.card{padding:18px 16px 14px}.mantra{bottom:44px}.chips{margin-left:0;width:100%}.guide{top:6px;padding:10px 12px}.meter{top:42%}.say{font-size:14px}#breath{width:72px;height:72px}}
 @media(prefers-reduced-motion:reduce){#breath,.guide,.meter,.phase,.pat,.say{transition:none}.card,.card.out{animation-duration:.01s}}
 </style>
@@ -181,8 +190,8 @@ const S={pose:hot.pose??saved.pose??1,pat:hot.pat??saved.pat??0,flex:hot.flex??s
  focus:0.55,mantra:hot.mantra??saved.mantra??'I am here',mine:hot.mine??saved.mine??[],thoughts:[],
  drag:null,ptr:null,edge:null,lastEdge:-99,cycleOk:false,held:0,done:false,seen:{},
  mode:'welcome',mt:0,breaths:0,days:hot.days??saved.days??0,last:hot.last??saved.last??'',grat:hot.grat??saved.grat??[],flowPose:0,t0:0,nextAt:0,gift:'',guide:hot.guide??saved.guide??null,gDays:hot.gDays??saved.gDays??0,
- ox:0,depth:1,fa:1,matF:1,doorO:0,doorA:0,shoes:null,mVis:0};
-const keep=()=>({pose:S.pose,pat:S.pat,flex:S.flex,mantra:S.mantra,mine:S.mine,days:S.days,last:S.last,grat:S.grat,guide:S.guide,gDays:S.gDays});
+ doneP:hot.doneP??saved.doneP??{},ox:0,depth:1,fa:1,matF:1,doorO:0,doorA:0,shoes:null,mVis:0};
+const keep=()=>({pose:S.pose,pat:S.pat,flex:S.flex,mantra:S.mantra,mine:S.mine,days:S.days,last:S.last,grat:S.grat,guide:S.guide,gDays:S.gDays,doneP:S.doneP});
 const cp=o=>JSON.parse(JSON.stringify(o));
 const SEAT={aL:[10,-14],aR:[10,-14],gL:[80,165],gR:[80,165],lean:0},BOW={aL:[15,139],aR:[15,139],gL:[80,165],gR:[80,165],lean:0};
 const STEPS=[['breathe','Breathe'],['pose','Pose'],['reflect','Reflect'],['close','Close']];
@@ -373,7 +382,7 @@ function leaveStart(){S.shoes=[{side:1,off:IN.shoeR[0]+0.55,rest:true},{side:-1,
 let cycleBest=0;
 function endCycle(){if(S.mode==='breathe'){if(S.breaths<3){S.breaths++;if(S.breaths===3){S.nextMode='pose';S.nextAt=S.t+2.5}}return}
  if(!live()||S.done)return;const p=POSES[S.pose],req=0.78+0.12*S.flex,honest=cycleBest>=0.5&&S.t-S.lastEdge<15;
- if(cycleBest>=req||honest){S.held++;if(S.held>=3){S.done=true;S.flex=Math.min(1,S.flex+0.06);save();
+ if(cycleBest>=req||honest){S.held++;if(S.held>=3){S.done=true;S.flex=Math.min(1,S.flex+0.06);S.doneP[p.id]=(S.doneP[p.id]||0)+1;save();
   const end=S.mode==='pose'?' '+gd().done:' Namaste.';
   S.doneMsg=(cycleBest>=req?'You found '+p.name+'.'+(S.mode==='pose'?'':' Palms together, a slow bow.'):'That is your '+p.name+' for today. A close, honest version counts.')+end}}else S.held=0;cycleBest=0}
 function words(sc){const p=POSES[S.pose];
@@ -462,12 +471,28 @@ function welcome(){const g=gd(),hr=new Date().getHours(),done=S.last===today(),q
   '<div class="acts"><button class="link" data-act="mstep">Not sure today</button><button class="link" data-act="free">Just move freely</button></div>'+
   '<div class="acts"><button class="link" data-act="guides">Meet the other guides</button></div>'}
 // Second welcome step: choose the mantra to carry, then Begin.
-function mantraStep(line){const list=MANTRAS.includes(S.mantra)?MANTRAS:[S.mantra,...MANTRAS];
+function mantraStep(line){if(line!==undefined)S.mLine=line;line=S.mLine;const list=MANTRAS.includes(S.mantra)?MANTRAS:[S.mantra,...MANTRAS];
  card.innerHTML='<h2>A mantra for today</h2><p class="q">'+esc(line||'However you are arriving is fine.')+'</p><p>A few words to come back to when your mind wanders. They will rest at the foot of the mat.</p>'+
   '<div class="chips" role="group" aria-label="Mantras">'+list.map(m=>'<button class="chip" data-mt="'+esc(m)+'" aria-pressed="'+(m===S.mantra)+'">'+esc(m)+'</button>').join('')+'</div>'+
   '<div class="row"><input id="wown" maxlength="48" placeholder="Or write your own" aria-label="Write your own mantra"></div>'+
-  '<div class="acts"><button class="primary" data-act="begin">Begin</button><button class="link" data-act="back">Back</button></div>'}
-const begin=()=>{const v=($('wown')?.value||'').trim();if(v)setM(v);go('breathe')};
+  '<div class="acts"><button class="primary" data-act="pstep">Next</button><button class="link" data-act="back">Back</button></div>'}
+const toPose=()=>{const v=($('wown')?.value||'').trim();if(v)setM(v);poseStep()};
+// A small drawing of a pose's finished shape, made with the same body proportions as the figure.
+function thumb(t,h){const g0=G,ox=S.ox;G={u:1,cx:0,floor:0,L1:1,L2:1,T:1.15,U:0.62,F:0.58,hw:0.18,sw:0.36,hr:0.25,nk:0.16};S.ox=0;const b=fk(Object.assign({},t),0);G=g0;S.ox=ox;
+ const segs=[['hL','kL'],['kL','fL'],['hR','kR'],['kR','fR'],['P','C'],['sL','eL'],['eL','haL'],['sR','eR'],['eR','haR'],['hL','hR'],['sL','sR']];
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;Object.values(b).forEach(p=>{if(Array.isArray(p)){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}});
+ y0-=0.3;x0-=0.3;x1+=0.3;const pad=0.15,vw=x1-x0+2*pad,vh=y1-y0+2*pad,f=n=>n.toFixed(2);
+ return '<svg class="pthumb" width="'+Math.round(h*vw/vh)+'" height="'+h+'" viewBox="'+f(x0-pad)+' '+f(y0-pad)+' '+f(vw)+' '+f(vh)+'" aria-hidden="true">'+
+  '<line x1="'+f(x0-pad)+'" y1="'+f(y1+0.04)+'" x2="'+f(x1+pad)+'" y2="'+f(y1+0.04)+'" stroke="#7fa391" stroke-width="0.08" stroke-linecap="round"/>'+
+  '<g stroke="#ece7f8" stroke-width="0.2" stroke-linecap="round">'+segs.map(s=>'<line x1="'+f(b[s[0]][0])+'" y1="'+f(b[s[0]][1])+'" x2="'+f(b[s[1]][0])+'" y2="'+f(b[s[1]][1])+'"/>').join('')+'</g>'+
+  '<circle cx="'+f(b.head[0])+'" cy="'+f(b.head[1])+'" r="0.25" fill="#ece7f8"/></svg>'}
+// Third welcome step: today's pose, and every pose practiced so far.
+function poseStep(view){const i=view??S.flowPose,p=POSES[i],other=i!==S.flowPose,n=S.doneP[p.id]||0;
+ card.innerHTML='<h2>'+(other?p.name:'Today\'s pose')+'</h2>'+thumb(p.t,88)+'<p class="q">'+p.name+' <span class="skt">'+p.skt+'</span></p>'+
+  '<p>'+p.info[0]+' '+(n?'You have practiced it '+(n===1?'once':n+' times')+'.':'')+'</p>'+
+  '<div class="acts">'+(other?'<button class="primary" data-act="swap" data-i="'+i+'">Practice this today</button><button class="link" data-act="pstep">Back to today\'s pose</button>':'<button class="primary" data-act="breathe">Begin</button><button class="link" data-act="mstep">Back</button>')+'</div>'+
+  '<div class="plib"><p class="q">Your poses</p><div class="plist" role="group" aria-label="Your poses">'+POSES.map((q,j)=>{const c=S.doneP[q.id]||0,today=j===S.flowPose;
+   return '<button class="pv" data-pv="'+j+'" aria-pressed="'+(j===i)+'"'+(c||today?'':' disabled')+'>'+thumb(q.t,34)+q.name+'<small>'+(today?'Today':c?'Done '+c+'×':'Ahead')+'</small></button>'}).join('')+'</div></div>'}
 function picker(){const wd=S.guide!=null&&weekDone(),cur=S.guide;
  card.innerHTML='<h2>'+(wd?'A new week':'Choose a guide for this week')+'</h2><p>'+(wd?'Your week with '+gd().name+' is complete. Stay together, or meet someone new.':'Each guide talks you through in their own way. You will practice together for a week, then you can stay or switch.')+'</p>'+
   '<div class="gpick" role="group" aria-label="Guides">'+GUIDES.map((g,i)=>'<button class="gbtn" data-g="'+i+'" aria-pressed="'+(i===cur)+'">'+av(g,48)+'<div><strong>'+(wd&&i===cur?'Stay with '+g.name:g.name)+'</strong><span>'+g.about+'</span></div></button>').join('')+'</div>'+
@@ -476,10 +501,11 @@ function pickGuide(i){if(i!==S.guide||weekDone())S.gDays=0;S.guide=i;save();$('g
 const keepGift=()=>{const v=($('gin')?.value||'').trim();if(v){S.grat=[{d:today(),t:v},...S.grat].slice(0,60);S.gift=v}go('close')};
 card.addEventListener('click',ev=>{const mb=ev.target.closest('[data-m]');if(mb){const x=MOODS[+mb.dataset.m];card.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b===mb));
   if(x[1]!==null){S.pat=x[1];save();chips()}$('mline').textContent=x[2];clearTimeout(S.mT);S.mT=setTimeout(()=>{if(S.mode==='welcome'&&$('mline'))mantraStep(x[2])},1300);return}
+ const pv=ev.target.closest('[data-pv]');if(pv){poseStep(+pv.dataset.pv);return}
  const mt=ev.target.closest('[data-mt]');if(mt){setM(mt.dataset.mt);card.querySelectorAll('[data-mt]').forEach(b=>b.setAttribute('aria-pressed',b===mt));return}
  const gb=ev.target.closest('[data-g]');if(gb){pickGuide(+gb.dataset.g);return}
- const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='keep')keepGift();else if(a==='mstep')mantraStep();else if(a==='begin')begin();else if(a==='guides')picker();else if(a==='back')welcome();else go(a)});
-card.addEventListener('keydown',ev=>{if(ev.target.id==='gin'&&ev.key==='Enter')keepGift();if(ev.target.id==='wown'&&ev.key==='Enter')begin()});
+ const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='keep')keepGift();else if(a==='mstep')mantraStep();else if(a==='pstep')toPose();else if(a==='swap'){S.flowPose=+b.dataset.i;poseStep()}else if(a==='guides')picker();else if(a==='back')welcome();else go(a)});
+card.addEventListener('keydown',ev=>{if(ev.target.id==='gin'&&ev.key==='Enter')keepGift();if(ev.target.id==='wown'&&ev.key==='Enter')toPose()});
 $('next').addEventListener('click',sit);$('daily').addEventListener('click',()=>go('welcome'));
 $('skip').addEventListener('click',skipIn);
 chips();S.cur=cp(SEAT);S.goal=cp(SEAT);if(matchMedia('(prefers-reduced-motion: reduce)').matches){S.doorA=0;go('welcome')}else go('enter');requestAnimationFrame(frame);
