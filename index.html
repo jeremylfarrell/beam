@@ -182,7 +182,7 @@ const PATS=[{name:'Calm',ph:[4,0,6,0]},{name:'Box',ph:[4,4,4,4]},{name:'4-7-8',p
 const PHN=['Breathe in','Hold','Breathe out','Rest'];
 const EDGE={hip:'Your hips have opened as far as they will today. Breathe out and let them soften.',lean:'Your side body is at its edge. Each exhale gives a little more.',arm:'Your shoulders are at their edge. Let them settle as you breathe out.',knee:'Your knee will not fold further yet. That is fine.'};
 const $=id=>document.getElementById(id);
-const cv=$('cv'),ctx=cv.getContext('2d');
+const cv=$('cv');let ctx=cv.getContext('2d');
 let saved={};try{saved=JSON.parse(localStorage.getItem('shapepose')||'{}')}catch(e){}
 const hot=window.claude&&window.claude.hot&&window.claude.hot.data||{};
 const S={pose:hot.pose??saved.pose??1,pat:hot.pat??saved.pat??0,flex:hot.flex??saved.flex??0.15,open:0,
@@ -497,14 +497,18 @@ function mantraStep(line){if(line!==undefined)S.mLine=line;line=S.mLine;const li
   '<div class="acts"><button class="primary" data-act="pstep">Next</button><button class="link" data-act="back">Back</button></div>'}
 const toPose=()=>{const v=($('wown')?.value||'').trim();if(v)setM(v);poseStep()};
 // A small drawing of a pose's finished shape, made with the same body proportions as the figure.
-function thumb(t,h){const g0=G,ox=S.ox;G={u:1,cx:0,floor:0,L1:1,L2:1,T:1.15,U:0.62,F:0.58,hw:0.18,sw:0.36,hr:0.25,nk:0.16};S.ox=0;const b=fk(Object.assign({},t),0);G=g0;S.ox=ox;
- const segs=[['hL','kL'],['kL','fL'],['hR','kR'],['kR','fR'],['P','C'],['sL','eL'],['eL','haL'],['sR','eR'],['eR','haR'],['hL','hR'],['sL','sR']];
- let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;Object.values(b).forEach(p=>{if(Array.isArray(p)){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}});
- y0-=0.3;x0-=0.3;x1+=0.3;const pad=0.15,vw=x1-x0+2*pad,vh=y1-y0+2*pad,f=n=>n.toFixed(2);
- return '<svg class="pthumb" width="'+Math.round(h*vw/vh)+'" height="'+h+'" viewBox="'+f(x0-pad)+' '+f(y0-pad)+' '+f(vw)+' '+f(vh)+'" aria-hidden="true">'+
-  '<line x1="'+f(x0-pad)+'" y1="'+f(y1+0.04)+'" x2="'+f(x1+pad)+'" y2="'+f(y1+0.04)+'" stroke="#7fa391" stroke-width="0.08" stroke-linecap="round"/>'+
-  '<g stroke="#ece7f8" stroke-width="0.2" stroke-linecap="round">'+segs.map(s=>'<line x1="'+f(b[s[0]][0])+'" y1="'+f(b[s[0]][1])+'" x2="'+f(b[s[1]][0])+'" y2="'+f(b[s[1]][1])+'"/>').join('')+'</g>'+
-  '<circle cx="'+f(b.head[0])+'" cy="'+f(b.head[1])+'" r="0.25" fill="#ece7f8"/></svg>'}
+function thumb(t,h){const key=JSON.stringify(t)+'|'+h;if(thumbCache[key])return thumbCache[key];
+ const geo=k=>({u:k,cx:0,floor:0,L1:k,L2:k,T:1.15*k,U:0.62*k,F:0.58*k,hw:0.18*k,sw:0.36*k,hr:0.25*k,nk:0.16*k});
+ const g0=G,ox=S.ox,c0=ctx;S.ox=0;G=geo(1);const b1=fk(Object.assign({},t),0);
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;Object.values(b1).forEach(p=>{if(Array.isArray(p)){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}});
+ const pad=0.3;y0-=0.3;x0-=0.2;x1+=0.2;y1+=0.08;const vw=x1-x0+2*pad,vh=y1-y0+2*pad,dpr=window.devicePixelRatio||1,k=h*dpr/vh;
+ // The same soft body the figure uses, drawn small on its own canvas.
+ const c=document.createElement('canvas');c.width=Math.round(vw*k);c.height=Math.round(h*dpr);ctx=c.getContext('2d');
+ G=geo(k);G.cx=(pad-x0)*k;const b=fk(Object.assign({},t),(pad-y0)*k);
+ ctx.strokeStyle='#7fa391';ctx.lineWidth=Math.max(1.5,0.07*k);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0.1*k,(pad-y0+y1)*k);ctx.lineTo(c.width-0.1*k,(pad-y0+y1)*k);ctx.stroke();
+ try{body(b,false,0)}finally{ctx=c0;G=g0;S.ox=ox}
+ return thumbCache[key]='<img class="pthumb" src="'+c.toDataURL()+'" width="'+Math.round(vw*k/dpr)+'" height="'+h+'" alt="">'}
+const thumbCache={};
 // Third welcome step: today's pose, and every pose practiced so far.
 function poseStep(view){const i=view??S.flowPose,p=POSES[i],other=i!==S.flowPose,n=S.doneP[p.id]||0;
  card.innerHTML='<h2>'+(other?p.name:'Today\'s pose')+'</h2>'+thumb(p.t,88)+'<p class="q">'+p.name+' <span class="skt">'+p.skt+'</span></p>'+
