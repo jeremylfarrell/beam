@@ -3,7 +3,7 @@
 // very next launch; the saved copy is used only offline or when the network is very slow.
 // Icons and fonts are answered from the cache at once and refreshed behind it.
 // Bump VERSION when files are added or removed.
-const VERSION = 'stp-4';
+const VERSION = 'stp-5';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   './icon-maskable-512.png', './apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];

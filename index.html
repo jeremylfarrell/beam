@@ -260,8 +260,8 @@ const S={pose:hot.pose??saved.pose??1,pat:hot.pat??saved.pat??0,flex:hot.flex??s
  focus:0.55,mantra:hot.mantra??saved.mantra??'I am here',mine:hot.mine??saved.mine??[],thoughts:[],
  drag:null,ptr:null,edge:null,lastEdge:-99,cycleOk:false,held:0,done:false,seen:{},
  mode:'welcome',mt:0,breaths:0,days:hot.days??saved.days??0,last:hot.last??saved.last??'',grat:hot.grat??saved.grat??[],flowPose:0,t0:0,nextAt:0,gift:'',guide:hot.guide??saved.guide??null,gDays:hot.gDays??saved.gDays??0,
- doneP:hot.doneP??saved.doneP??{},tut:hot.tut??saved.tut??false,patSet:hot.patSet??saved.patSet??false,theme:THEMES[hot.theme??saved.theme]?(hot.theme??saved.theme):'dusk',pct:false,warm:0,ox:0,depth:1,fa:1,matF:1,doorO:0,doorA:0,shoes:null,mVis:0};
-const keep=()=>({pose:S.pose,pat:S.pat,flex:S.flex,mantra:S.mantra,mine:S.mine,days:S.days,last:S.last,grat:S.grat,guide:S.guide,gDays:S.gDays,doneP:S.doneP,tut:S.tut,patSet:S.patSet,theme:S.theme});
+ doneP:hot.doneP??saved.doneP??{},demoed:hot.demoed??saved.demoed??{},tut:hot.tut??saved.tut??false,patSet:hot.patSet??saved.patSet??false,theme:THEMES[hot.theme??saved.theme]?(hot.theme??saved.theme):'dusk',pct:false,warm:0,ox:0,depth:1,fa:1,matF:1,doorO:0,doorA:0,shoes:null,mVis:0};
+const keep=()=>({pose:S.pose,pat:S.pat,flex:S.flex,mantra:S.mantra,mine:S.mine,days:S.days,last:S.last,grat:S.grat,guide:S.guide,gDays:S.gDays,doneP:S.doneP,tut:S.tut,patSet:S.patSet,theme:S.theme,demoed:S.demoed});
 const cp=o=>JSON.parse(JSON.stringify(o));
 const SEAT={aL:[10,-14],aR:[10,-14],gL:[80,165],gR:[80,165],lean:0},BOW={aL:[15,139],aR:[15,139],gL:[80,165],gR:[80,165],lean:0};
 const STEPS=[['breathe','Breathe'],['pose','Pose'],['rest','Rest'],['reflect','Reflect'],['close','Close']];
@@ -310,6 +310,15 @@ function hard(){const lm=lim(eff()),g=S.goal;['aL','aR'].forEach(k=>{g[k]=[clamp
 function standTall(){const ka=live()&&POSES[S.pose].start,g=S.goal;S.goal={aL:ka?g.aL:[8,0],aR:ka?g.aR:[8,0],gL:[3,0],gR:[3,0],lean:0,hx:0};S.held=0;S.done=false;S.stoodAt=S.t}
 const canSit=()=>S.mode==='pose'&&!S.sitting&&(S.done||S.mt>60);
 function sit(){if(!canSit())return;S.sitting=true;S.riseT=S.t;up();S.goal=cp(BOW);S.closing=true;S.nextMode='breathe';S.nextAt=S.t+4.8}
+// Watch first: the first time you meet a pose, the figure moves into it slowly by itself, holds, and comes back,
+// then the rings appear for your turn. A tap on the figure skips it.
+function demoStart(){const p=POSES[S.pose];if(S.mode!=='pose'||p.floor||S.demoed[p.id])return;S.demo={t:0,st:0}}
+function demoStep(dt){const d=S.demo,p=POSES[S.pose];if(!d)return;d.t+=dt;
+ if(d.st===0&&d.t>2.6){d.st=1;S.goal=cp(p.t);S.riseT=S.t}
+ else if(d.st===1&&d.t>8){d.st=2;S.goal=cp(p.start||STAND);S.riseT=S.t}
+ else if(d.st===2&&d.t>10.6)demoEnd()}
+function demoEnd(){const p=POSES[S.pose];if(!S.demo)return;if(S.demo.st<2){S.goal=cp(p.start||STAND);S.riseT=S.t}S.demo=null;S.demoed[p.id]=true;save();
+ S.held=0;S.done=false;cycleBest=0;S.intro=0;S.mt=0}
 function arrive(){const p=POSES[S.pose];if(p.floor){S.goal=cp(SEAT);S.held=0;S.done=false;return}standTall();if(p.start){S.goal=cp(p.start);S.stoodAt=-99}}
 function ground(){if(S.drag)return;const g=S.goal,b=fk(g,0),d=b.fR[1]-b.fL[1];if(Math.abs(d)<1||Math.abs(d)>0.35*G.u)return;
  const low=d>0?['fR','gR','hR',0]:['fL','gL','hL',1],high=d>0?['fL','gL','hL',1]:['fR','gR','hR',0],bot=Math.max(b.fR[1],b.fL[1]),top=Math.min(b.fR[1],b.fL[1]);
@@ -449,7 +458,7 @@ function aura(b,lv){const cx=(b.head[0]+b.P[0])/2,cy=(b.head[1]+b.P[1]+G.u)/2,r=
 function handles(b,now){rings().forEach(k=>{const p=ringAt(b,k),on=S.drag&&S.drag.key===k,r=(on?16:k[0]==='k'||k[0]==='e'?8:k==='hip'?13:11)+Math.sin(now*3+p[0])*1.5;ctx.strokeStyle=on?BT.gold:'rgba('+BT.glow+',.75)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.stroke()})}
 function draw(now,sc){scene(S.level);if(S.shift===null)S.shift=restShift(disp());const lv=live();
  // The faint outline warms toward gold as the figure nears the pose.
- const rq=0.78+0.12*S.flex;S.warm+=(clamp((sc.s-0.45)/(rq-0.45),0,1)-S.warm)*0.08;const ra=lv?clamp((S.mt-0.3)/1.2,0,1):1;if(lv){ctx.save();ctx.globalAlpha=ra;body(sc.g,true,S.warm);ctx.restore()}const b=fk(disp(),S.shift);
+ const rq=0.78+0.12*S.flex;S.warm+=(clamp((sc.s-0.45)/(rq-0.45),0,1)-S.warm)*0.08;const ra=S.demo?0:lv?clamp((S.mt-0.3)/1.2,0,1):1;if(lv){ctx.save();ctx.globalAlpha=ra;body(sc.g,true,S.warm);ctx.restore()}const b=fk(disp(),S.shift);
  // Far away (in the doorway) the figure is drawn smaller and higher up, then grows as it walks forward.
  const far=S.depth<0.999||S.fa<0.999;if(far){const s=0.6+0.4*S.depth,fx=G.cx+S.ox,fy=room().dy+(G.floor-room().dy)*S.depth;ctx.save();ctx.globalAlpha=S.fa;ctx.translate(fx,fy);ctx.scale(s,s);ctx.translate(-fx,-G.floor)}
  aura(b,S.level);
@@ -466,10 +475,10 @@ function draw(now,sc){scene(S.level);if(S.shift===null)S.shift=restShift(disp())
  if(canSit()&&!S.drag){const h=b.head,a=0.35+0.3*Math.sin(now*2.2),y0=h[1]+G.hr+14,y1=y0+0.55*G.u+6*Math.sin(now*2.2);ctx.strokeStyle='rgba('+BT.glow+','+a.toFixed(2)+')';ctx.lineWidth=2;ctx.setLineDash([3,6]);
   ctx.beginPath();ctx.moveTo(h[0]+G.hr+18,y0-G.hr);ctx.lineTo(h[0]+G.hr+18,y1);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(h[0]+G.hr+11,y1-8);ctx.lineTo(h[0]+G.hr+18,y1);ctx.lineTo(h[0]+G.hr+25,y1-8);ctx.stroke()}
  if(S.drag&&S.edge&&S.ptr){const p=ringAt(b,S.drag.key);ctx.setLineDash([3,6]);ctx.strokeStyle='rgba('+BT.glow+',.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(S.ptr[0],S.ptr[1]);ctx.stroke();ctx.setLineDash([])}}
-const SETTLE=3.5,still=()=>S.mode==='enter'||S.mode==='leave'||S.mode==='gone'||S.mode==='welcome'||S.mode==='reflect'||S.mode==='close'||(S.mode==='breathe'&&(S.mt<SETTLE||S.breaths>=3));
+const SETTLE=3.5,still=()=>S.mode==='enter'||S.mode==='leave'||S.mode==='gone'||S.mode==='welcome'||S.mode==='reflect'||S.mode==='close'||(S.mode==='breathe'&&(S.mt<SETTLE||S.breaths>=3||S.waiting));
 function breathe(dt){const ph=PATS[S.pat].ph;
  if(still()){S.level+=(0-S.level)*Math.min(1,dt*1.2);S.phase=0;S.pt=0;S.inh=false;S.sync+=(0.5-S.sync)*Math.min(1,dt);$('breath').style.setProperty('--p',0);
-  const fin=S.mode==='breathe'&&S.breaths>=3;$('phase').textContent=fin?'Well done':'Settle in';$('sync').textContent=fin?'Breathe on your own now':'The light begins in a moment';return}
+  const fin=S.mode==='breathe'&&S.breaths>=3,rdy=S.mode==='breathe'&&S.waiting&&S.mt>=SETTLE;$('phase').textContent=fin?'Well done':rdy?'When you\'re ready':'Settle in';$('sync').textContent=fin?'Breathe on your own now':rdy?'Hold the circle to breathe in':'Find a comfortable seat';return}
  S.pt+=dt;let guard=0;while(S.pt>=ph[S.phase]&&guard++<8){S.pt-=ph[S.phase];const prev=S.phase;S.phase=(S.phase+1)%4;if(prev>=2&&S.phase===0)endCycle()}
  const f=ph[S.phase]?S.pt/ph[S.phase]:1;S.level=S.phase===0?f:S.phase===1?1:S.phase===2?1-f:0;
  if(S.phase===0&&S.pt<dt*1.5&&!S.hold)S.inh=false;if(S.hold&&S.phase<2)S.inh=true;
@@ -523,12 +532,13 @@ function outro(T,dt){const t=OUT0-T;S.doorA=Math.min(1,S.doorA+dt*0.6);
  intro(t,dt);S.doorO=sm((IN.walk[1]+0.8-t)/0.9)*sm(t/1.0);return false}
 function leaveStart(){S.shoes=[{side:1,off:IN.shoeR[0]+0.55,rest:true},{side:-1,off:IN.shoeL[0]+0.55,rest:true}];S.vel=null}
 let cycleBest=0;
-function endCycle(){if(S.floorOn)return;if(S.mode==='breathe'){if(S.breaths<3){S.breaths++;if(S.breaths===3){S.nextMode=S.closing?'reflect':'pose';S.nextAt=S.t+(S.closing?2.5:0.3)}}return}
+function endCycle(){if(S.floorOn||S.demo)return;if(S.mode==='breathe'){if(S.breaths<3){S.breaths++;if(S.breaths===3){S.nextMode=S.closing?'reflect':'pose';S.nextAt=S.t+(S.closing?2.5:0.3)}}return}
  if(!live()||S.done||POSES[S.pose].floor)return;const p=POSES[S.pose],req=0.78+0.12*S.flex,honest=cycleBest>=0.5&&S.t-S.lastEdge<15;
  if(cycleBest>=req||honest){S.held++;if(S.held>=3){S.done=true;S.flex=Math.min(1,S.flex+0.06);S.doneP[p.id]=(S.doneP[p.id]||0)+1;save();
   const end=S.mode==='pose'?' '+gd().done:' Namaste.';
   S.doneMsg=(cycleBest>=req?'You found '+p.name+'.'+(S.mode==='pose'?'':' Palms together, a slow bow.'):'That is your '+p.name+' for today. A close, honest version counts.')+end}}else S.held=0;cycleBest=0}
 function words(sc){const p=POSES[S.pose];
+ if(S.demo)return S.demo.st===0?'Watch first. This is '+p.name+'.':S.demo.st===1?p.cue:'Now it\'s your turn. Drag the gold rings to shape it yourself.';
  if(S.mode==='breathe'&&S.closing)return S.breaths>=3?'Good. Let your breath find its own rhythm again.':S.mt<SETTLE+3?'Rise slowly back to your seat. Let the pose settle through you.':S.mt<SETTLE+9?'Three slow breaths to close. Notice how you feel now.':S.phase>=2?'Let it all go on the way out.':'Hold the circle as the light grows.';
  if(S.mode==='breathe')return S.breaths>=3?'Good. Now come up to standing, slowly.':S.mt<SETTLE+2?gd().seat:S.mt<SETTLE+8?'Sit cross-legged, on a cushion, or on a chair. Let your hands rest and your spine grow tall.':S.phase>=2?'Long and slow out. Let the shoulders drop.':'Hold the circle as the light grows. Breathe in through the nose.';
  if(S.sitting)return 'Lower down slowly. Cross your legs, palms together at your heart.';
@@ -537,30 +547,32 @@ function words(sc){const p=POSES[S.pose];
  if(!S.seen[p.id])return (S.intro||0)<5?gd().pose[p.id]+(p.pre?' '+p.pre:''):'This is '+p.name+'. '+p.cue;if(S.focus<0.45&&S.sync<0.5)return 'Move on the breath out. On the breath in, pause and grow tall.';if(S.focus<0.35&&!S.drag)return 'A few thoughts are drifting in. Notice them, then come back to the light.';const req=0.78+0.12*S.flex;
  if(sc.s<0.45)return 'Follow the faint outline. '+p.cue;if(sc.s<req)return gd().closer;return 'You are in it. Stay for three easy breaths.'}
 function ui(sc){const p=POSES[S.pose],br=S.mode==='breathe';$('pname').textContent=br?'Easy seat':p.name;$('pskt').textContent=br?'Sukhasana':p.skt;$('revisit').hidden=br;
- const rq=0.78+0.12*S.flex,word=sc.s>=rq?'In the pose':sc.s>=0.45?'Getting close':'Finding it';
+ const rq=0.78+0.12*S.flex,word=S.demo?'Watching':sc.s>=rq?'In the pose':sc.s>=0.45?'Getting close':'Finding it';
  $('score').textContent=br?Math.min(3,S.breaths+1)+' of 3':S.pct?Math.round(sc.s*100)+'%':word;$('score').nextSibling.textContent=br?'breaths':S.pct?'close to the pose':'';$('stand').hidden=br;
  $('held').textContent=br?'':S.done?'Complete for today':S.held?'Breaths held: '+S.held+' of 3':'';
  const nx=$('next');nx.hidden=!canSit();
- const tipOn=live()&&!S.tut&&!S.sitting&&!S.done&&S.mt>1.5,tp=$('tip');if(tp.hidden===tipOn){tp.hidden=!tipOn;if(tipOn)S.tipKey=null}S.wantSay=words(sc);const sy=$('say');$('bcuew').style.setProperty('--lv',S.level.toFixed(3));$('bcue').textContent=S.mode!=='pose'||S.sitting?'':['Breathe in · pause','Hold · pause','Breathe out · move','Rest'][S.phase];
+ const tipOn=live()&&!S.demo&&!S.tut&&!S.sitting&&!S.done&&S.mt>1.5,tp=$('tip');if(tp.hidden===tipOn){tp.hidden=!tipOn;if(tipOn)S.tipKey=null}S.wantSay=words(sc);const sy=$('say');$('bcuew').style.setProperty('--lv',S.level.toFixed(3));$('bcue').textContent=S.mode!=='pose'||S.sitting?'':['Breathe in · pause','Hold · pause','Breathe out · move','Rest'][S.phase];
  if(S.wantSay!==sy.textContent&&!sayT){if(!sy.textContent)sy.textContent=S.wantSay;else{sy.style.opacity=0;sayT=setTimeout(()=>{sy.textContent=S.wantSay;sy.style.opacity=1;sayT=0},260)}}
  $('flexv').textContent=S.flex<0.2?'first days':S.flex<0.6?'a few weeks':'many weeks';$('openv').textContent='Body opening today: '+Math.round(S.open*100)+'%';$('focusv').textContent='Focus: '+Math.round(S.focus*100)+'%'}
 let last=performance.now(),sayT=0;
 function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;S.t+=dt;S.mt+=dt;if(S.nextAt&&S.t>=S.nextAt){S.nextAt=0;go(S.nextMode||'pose')}if(W&&H){breathe(dt);
  const dimT=S.mode==='gone'?0.75:S.mode==='leave'?(S.mt>OUT0-1?0.75:0.15):S.sitting||S.mode==='reflect'||S.mode==='close'?0.22:0;S.dim=(S.dim||0)+(dimT-(S.dim||0))*Math.min(1,dt*0.6);
  if(S.mode==='gone'){}else if(S.mode==='leave'){if(outro(S.mt,dt))go('gone')}else if(S.mode==='enter'){if(S.inNeed){S.inNeed=false;enterStart();S.mt=0}if(intro(S.mt,dt))ease(dt);if(S.mt>=IN.end){enterEnd();go('welcome')}}else{ease(dt);if(S.doorA>0.35)S.doorA=Math.max(0.35,S.doorA-dt*0.5)}mind(dt);
+ if(S.demo)demoStep(dt);
  if(!S.drag){const tgt=restShift(disp());S.shift=S.shift===null?tgt:S.shift+(tgt-S.shift)*Math.min(1,dt*(S.t-(S.riseT??-99)<3?1.7:6))}
  if(S.drag&&S.ptr){const e=solve(S.drag.key,S.ptr);S.edge=e;if(e)S.lastEdge=S.t}
  const sc=score();cycleBest=Math.max(cycleBest,sc.s);if(live())S.intro=(S.intro||0)+dt;if(S.intro>11)S.seen[POSES[S.pose].id]=true;draw(now/1000,sc);ui(sc)}
  requestAnimationFrame(frame)}
 const pos=ev=>{const r=cv.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]};
 function skipIn(){if(S.mode!=='enter')return;S.inNeed=false;enterEnd();S.cur=cp(SEAT);S.goal=cp(SEAT);S.shift=null;go('welcome')}
-cv.addEventListener('pointerdown',ev=>{if(S.mode==='enter'){skipIn();return}if(S.shift===null||!live()||S.sitting)return;const p=pos(ev),b=fk(disp(),S.shift);let best=null,bd=Math.max(44,G.u*0.5);
+cv.addEventListener('pointerdown',ev=>{if(S.mode==='enter'){skipIn();return}if(S.demo){demoEnd();return}if(S.shift===null||!live()||S.sitting)return;const p=pos(ev),b=fk(disp(),S.shift);let best=null,bd=Math.max(44,G.u*0.5);
  // Hands, feet and head win over elbows and knees when a touch lands between them.
  rings().forEach(k=>{const q=ringAt(b,k),d=Math.hypot(q[0]-p[0],q[1]-p[1])*(k[0]==='e'||k[0]==='k'||k==='hip'?1.4:1);if(d<bd){bd=d;best=k}});
  if(!best){const now=performance.now();if(now-(S.lastTap||0)<350){standTall();S.lastTap=0}else S.lastTap=now;return}if(!S.tut){S.tut=true;save()}S.drag={key:best};S.ptr=p;cv.setPointerCapture(ev.pointerId);cv.classList.add('drag')});
 cv.addEventListener('pointermove',ev=>{if(!S.drag)return;S.ptr=pos(ev);const e=solve(S.drag.key,S.ptr);S.edge=e;if(e)S.lastEdge=S.t});
 const up=()=>{if(S.drag)hard();S.drag=null;S.ptr=null;S.edge=null;cv.classList.remove('drag')};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-const bt=$('breath'),hon=v=>{S.hold=v;bt.classList.toggle('on',v)};
+// The first breath starts when you first hold the circle, not on a clock.
+const bt=$('breath'),hon=v=>{S.hold=v;bt.classList.toggle('on',v);if(v&&S.mode==='breathe'&&S.waiting){S.waiting=false;S.phase=0;S.pt=0;S.inh=true;if(S.mt<SETTLE)S.mt=SETTLE}};
 bt.addEventListener('pointerdown',ev=>{ev.preventDefault();bt.setPointerCapture(ev.pointerId);hon(true)});['pointerup','pointercancel'].forEach(n=>bt.addEventListener(n,()=>hon(false)));
 window.addEventListener('keydown',ev=>{if(ev.target.closest&&ev.target.closest('input,button,summary'))return;if(ev.code==='Space'&&!ev.repeat){ev.preventDefault();hon(true)}});window.addEventListener('keyup',ev=>{if(ev.code==='Space')hon(false)});
 function chips(){$('poses').innerHTML=POSES.map((p,i)=>p.floor?'':'<button class="chip" data-i="'+i+'" aria-pressed="'+(i===S.pose)+'">'+p.name+'</button>').join('');
@@ -601,10 +613,10 @@ function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flo
  S.thoughts.forEach(t=>{t.el.style.transition='opacity .6s';t.el.style.opacity=0;setTimeout(()=>t.el.remove(),650)});S.thoughts=[];
  if(!cm)cardOut();steps();$('say').textContent='';const p=POSES[S.flowPose];
  $('gav').innerHTML=av(gd(),30);$('gav').title='Your guide, '+gd().name;
- if(m==='welcome'||m==='pose')S.closing=false;
+ if(m==='welcome'||m==='pose')S.closing=false;if(m!=='pose')S.demo=null;
  if(m==='welcome'){S.flowPose=(S.days+FIRST)%POSES.length;S.gift='';S.goal=cp(SEAT);if((S.guide==null&&S.days>0)||weekDone())picker();else welcome()}
- if(m==='breathe'){S.t0=S.t;S.breaths=0;S.phase=0;S.pt=0;S.inh=false;S.goal=cp(SEAT);if(!S.closing&&POSES[S.flowPose].floor)setTimeout(floorSession,700)}
- if(m==='pose'){S.pose=S.flowPose;S.riseT=S.t;arrive();cycleBest=0;S.intro=0;more(false);chips();if(POSES[S.pose].floor)setTimeout(floorPose,900)}
+ if(m==='breathe'){S.waiting=true;S.t0=S.t;S.breaths=0;S.phase=0;S.pt=0;S.inh=false;S.goal=cp(SEAT);if(!S.closing&&POSES[S.flowPose].floor)setTimeout(floorSession,700)}
+ if(m==='pose'){S.pose=S.flowPose;S.riseT=S.t;arrive();cycleBest=0;S.intro=0;more(false);chips();if(POSES[S.pose].floor)setTimeout(floorPose,900);else{S.demo=null;demoStart()}}
  if(m==='reflect'){S.goal=cp(BOW);card.innerHTML='<h2>One small thank-you</h2><p class="q">'+PROMPTS[S.days%PROMPTS.length]+'</p><div class="row"><input id="gin" maxlength="120" placeholder="A few words is plenty" aria-label="Something you are grateful for"></div>'+
    '<p>Saved only on this device.</p><div class="acts"><button class="primary" data-act="keep">Keep it</button><button class="link" data-act="close">Skip</button></div>';setTimeout(()=>$('gin')&&$('gin').focus({preventScroll:true}),50)}
  if(m==='close'){S.goal=cp(BOW);if(S.last!==today()){S.days++;S.gDays++;S.last=today()}save();const mins=Math.max(1,Math.round((S.t-S.t0)/60));
@@ -618,7 +630,7 @@ const weekDone=()=>S.gDays>=7&&S.last!==today();
 // A floor pose is shaped on its own side-view screen (the phone on its side), then the practice goes on as usual.
 // On a floor day the phone turns once: three breaths kneeling, the pose, three breaths to rest, then back upright to reflect.
 function floorSession(){const p=POSES[S.flowPose];if(S.mode!=='breathe'||!p.floor||!window.beamFloor||S.floorOn)return;S.pose=S.flowPose;S.floorOn=true;
- window.beamFloor.open({flow:true,session:true,ph:PATS[S.pat].ph,done:ok=>{S.floorOn=false;if(S.mode!=='breathe')return;
+ window.beamFloor.open({flow:true,session:true,ph:PATS[S.pat].ph,demo:!S.demoed[p.id],demoDone:()=>{S.demoed[p.id]=true;save()},done:ok=>{S.floorOn=false;if(S.mode!=='breathe')return;
   if(ok){S.doneP[p.id]=(S.doneP[p.id]||0)+1;S.flex=Math.min(1,S.flex+0.06);save()}S.closing=true;go('reflect')}})}
 function floorPose(){const p=POSES[S.pose];if(S.mode!=='pose'||!p.floor||!window.beamFloor)return;
  window.beamFloor.open({flow:true,done:ok=>{if(S.mode!=='pose')return;if(ok){S.doneP[p.id]=(S.doneP[p.id]||0)+1;S.flex=Math.min(1,S.flex+0.06);save()}
@@ -728,7 +740,9 @@ const LINES={
  sit:'Kneel and sit back on your heels, or on a cushion. Hands rest on your thighs; let your spine grow tall.',
  sit2:'Follow the light. Three slow breaths before the pose.',
  back:'Rise slowly back to sitting on your heels. Three slow breaths to close.',
- back2:'Notice how you feel now.'};
+ back2:'Notice how you feel now.',
+ watch:'Watch first: sink the hips back to the heels, fold forward, forehead to the mat, arms long.',
+ turn:'Now it\'s your turn. Drag the rings at the hips, head and hand.'};
 const PHW=['Breathe in','Hold','Breathe out','Rest'];
 
 function open(o){
@@ -760,7 +774,9 @@ function toSeat(stage){const g=seatGoals();F.stage=stage;F.breaths=0;F.fG=g.f;F.
  $('flx').textContent=stage==='breathe'?'Skip to the pose':'Finish';$('flup').hidden=true;$('flw').textContent='1 of 3 breaths'}
 function toPose(){const u=G.u;F.stage='pose';F.t=0;F.good=0;F.done=false;F.say='pre';F.sayT=0;F.fG=0.32;
  const H=hipAt(legs(),0.32),L=legs();F.hdTo=[H[0]-0.35*u,H[1]-2.2*u];F.haTo=[H[0]+(L.K[0]-H[0])*0.8,H[1]+(L.K[1]-H[1])*0.8-0.14*u];
- $('flx').textContent='Skip this pose';$('flw').textContent='Finding it'}
+ $('flx').textContent='Skip this pose';$('flw').textContent='Finding it';
+ F.startHd=F.hdTo.slice();F.startHa=F.haTo.slice();if(opts&&opts.demo&&!F.demoed){F.demoOn=true;F.demoT=0;F.dA=F.dB=0}}
+function endDemo(){if(!F.demoOn)return;F.demoOn=false;F.demoed=true;F.fG=0.32;F.hdTo=F.startHd.slice();F.haTo=F.startHa.slice();F.t=0;F.good=0;F.say='cue';F.sayT=-9;if(opts&&opts.demoDone)opts.demoDone()}
 function toRest(ok){F.ok=F.ok||!!ok;toSeat('rest')}
 function skip(){if(F.stage==='breathe')toPose();else if(F.stage==='pose')toRest(F.done);else close(F.ok)}
 // The app behind moves on at once while the side view fades away over it.
@@ -834,7 +850,11 @@ function step(dt){
   if(F.breaths>=3&&!F.nextAt)F.nextAt=F.t+0.4;if(F.nextAt&&F.t>=F.nextAt){F.nextAt=0;if(F.stage==='breathe')toPose();else close(F.ok)}
   return}
  // Hips ease toward where they were placed, never past today's edge. On the breath out they settle.
- const goal=Math.min(F.fG,F.maxF);F.f+=(goal-F.f)*Math.min(1,dt*(F.drag?12:F.phase===1?2.2:3));
+ if(F.demoOn&&F.stage==='pose'){F.demoT+=dt;
+  if(!F.dA&&F.demoT>2.4){F.dA=1;F.fG=F.T.f;F.hdTo=F.T.hd.slice();F.haTo=F.T.ha.slice()}
+  if(!F.dB&&F.demoT>8.5){F.dB=1;F.fG=0.32;F.hdTo=F.startHd.slice();F.haTo=F.startHa.slice()}
+  if(F.demoT>11.5)endDemo()}
+ const goal=F.demoOn?F.fG:Math.min(F.fG,F.maxF);F.f+=(goal-F.f)*Math.min(1,dt*(F.drag?12:F.phase===1?2.2:3));
  // Planted hands stay on the mat.
  if(F.haG&&!F.drag&&F.haG[1]>G.fy-0.2*u)F.haG[1]=G.fy-0.06*u;
  // A hand resting on the body (not on the mat) travels with the hips.
@@ -844,11 +864,11 @@ function step(dt){
  const dF=(T.f-F.f)/0.55,dT=(F.th-T.th)/(38*D),dH=dist(p.hd,T.hd)/(1.1*u),dA=dist(p.ha,T.ha)/(1.4*u);
  F.s=Math.exp(-1.2*(dF*dF+dT*dT+dH*dH+0.6*dA*dA));
  const s=F.s;F.warm+=(clamp((s-0.45)/(0.82-0.45),0,1)-F.warm)*0.08;
- $('flw').textContent=s>=0.82?'In the pose':s>=0.45?'Getting close':'Finding it';
- if(s>=0.82)F.good+=dt;else F.good=Math.max(0,F.good-dt*0.5);
+ $('flw').textContent=F.demoOn?'Watching':s>=0.82?'In the pose':s>=0.45?'Getting close':'Finding it';
+ if(s>=0.82&&!F.demoOn)F.good+=dt;else F.good=Math.max(0,F.good-dt*0.5);
  if(!F.done&&F.good>8){F.done=true;F.ok=true;$('flup').hidden=false;if(sess)$('flup').textContent='Rest'}
  // What the guide says: the mistake first, then the cue, then whatever is furthest off.
- let say=F.say;if(F.done)say='rest';else if(F.t<5)say='pre';else if(F.t<11)say='cue';
+ let say=F.say;if(F.demoOn){F.say=F.demoT<8.5?'watch':'turn';F.sayT=F.t}else if(F.done)say='rest';else if(F.t<5)say='pre';else if(F.t<11)say='cue';
  else if(s>=0.82)say='near';else if(F.fG>F.maxF+0.04&&F.drag&&F.drag.k==='hip')say='edge';
  else{const w=[[Math.abs(dF)*1.3,'hip'],[Math.hypot(dT,dH),'head'],[dA*0.8,'hand']].sort((a,b)=>b[0]-a[0]);say=w[0][1]}
  if(say!==F.say&&F.t-F.sayT>2.5){F.say=say;F.sayT=F.t}
@@ -858,7 +878,7 @@ function step(dt){
 }
 
 function local(e){return rot?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY]}
-function down(e){if(F.stage!=='pose')return;const q=local(e),p=F.p,u=G.u,rings=[['hip',p.H],['head',p.hd],['hand',p.ha]];
+function down(e){if(F.stage!=='pose')return;if(F.demoOn){endDemo();return}const q=local(e),p=F.p,u=G.u,rings=[['hip',p.H],['head',p.hd],['hand',p.ha]];
  let best=null,bd=Math.max(34,0.5*u);rings.forEach(r=>{const d=dist(q,r[1])+(r[0]==='hand'?8:0);if(d<bd){bd=d;best=r}});
  if(!best)return;F.drag={k:best[0],dx:best[1][0]-q[0],dy:best[1][1]-q[1]};cv.setPointerCapture(e.pointerId);e.preventDefault()}
 function move(e){if(!F.drag)return;const q=local(e),u=G.u,pt=[q[0]+F.drag.dx,q[1]+F.drag.dy],k=F.drag.k;
@@ -908,7 +928,7 @@ function draw(now){const u=G.u,p=F.p;if(!p)return;
  // A soft glow around the body that swells on the breath in.
  const cx=(p.H[0]+p.S[0])/2,cy=(p.H[1]+p.S[1])/2,r=u*(1.9+0.9*F.lv),a=ctx.createRadialGradient(cx,cy,u*0.3,cx,cy,r);
  a.addColorStop(0,'rgba('+BT.glow+','+(0.12+0.2*F.lv)+')');a.addColorStop(1,'rgba('+BT.glow+',0)');ctx.fillStyle=a;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
- const fa=clamp((F.t-0.3)/1.2,0,1);ctx.save();ctx.globalAlpha=fa;if(!F.done&&F.stage==='pose')ghost(F.T.pose,F.warm);ctx.restore();
+ const fa=F.demoOn?0:clamp((F.t-0.3)/1.2,0,1);ctx.save();ctx.globalAlpha=fa;if(!F.done&&F.stage==='pose')ghost(F.T.pose,F.warm);ctx.restore();
  figure(p,F.lv);
  ctx.save();ctx.globalAlpha=fa;if(!F.done&&F.stage==='pose')[['hip',p.H,13],['head',p.hd,11],['hand',p.ha,11]].forEach(([k,q,r0])=>{const on=F.drag&&F.drag.k===k,r=(on?17:r0)+Math.sin(now*3+q[0])*1.5;
   ctx.strokeStyle=on?BT.gold:'rgba('+BT.glow+',.75)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.stroke()});ctx.restore()}
