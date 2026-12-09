@@ -228,6 +228,8 @@ const POSES=[
 const PATS=[{name:'Calm',ph:[4,0,6,0],how:'In for 4, out for 6.',why:'A longer breath out helps the body settle. A good place to start.'},
  {name:'Box',ph:[4,4,4,4],how:'In 4, hold 4, out 4, hold 4.',why:'Even and steady. Good when you feel tired or scattered.'},
  {name:'4-7-8',ph:[4,7,8,0],how:'In 4, hold 7, out 8.',why:'Slow and deep. Skip it if holding your breath feels uncomfortable.'}];
+// The week starts on Tree (index 2): a pose with more to shape than Mountain, upright like most of the week.
+const FIRST=2;
 const PHN=['Breathe in','Hold','Breathe out','Rest'];
 const EDGE={hip:'Your hips have opened as far as they will today. Breathe out and let them soften.',lean:'Your side body is at its edge. Each exhale gives a little more.',arm:'Your shoulders are at their edge. Let them settle as you breathe out.',knee:'Your knee will not fold further yet. That is fine.'};
 const $=id=>document.getElementById(id);
@@ -600,7 +602,7 @@ function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flo
  if(!cm)cardOut();steps();$('say').textContent='';const p=POSES[S.flowPose];
  $('gav').innerHTML=av(gd(),30);$('gav').title='Your guide, '+gd().name;
  if(m==='welcome'||m==='pose')S.closing=false;
- if(m==='welcome'){S.flowPose=S.days%POSES.length;S.gift='';S.goal=cp(SEAT);if((S.guide==null&&S.days>0)||weekDone())picker();else welcome()}
+ if(m==='welcome'){S.flowPose=(S.days+FIRST)%POSES.length;S.gift='';S.goal=cp(SEAT);if((S.guide==null&&S.days>0)||weekDone())picker();else welcome()}
  if(m==='breathe'){S.t0=S.t;S.breaths=0;S.phase=0;S.pt=0;S.inh=false;S.goal=cp(SEAT);if(!S.closing&&POSES[S.flowPose].floor)setTimeout(floorSession,700)}
  if(m==='pose'){S.pose=S.flowPose;S.riseT=S.t;arrive();cycleBest=0;S.intro=0;more(false);chips();if(POSES[S.pose].floor)setTimeout(floorPose,900)}
  if(m==='reflect'){S.goal=cp(BOW);card.innerHTML='<h2>One small thank-you</h2><p class="q">'+PROMPTS[S.days%PROMPTS.length]+'</p><div class="row"><input id="gin" maxlength="120" placeholder="A few words is plenty" aria-label="Something you are grateful for"></div>'+
