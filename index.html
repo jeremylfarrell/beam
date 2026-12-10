@@ -131,7 +131,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 .bprev b{font:600 16px Lexend,sans-serif;min-width:9em;text-align:left}
 .bpats{display:grid;gap:8px;margin:0 0 12px}
 .bsnd{display:flex;gap:8px;align-items:center;margin:0 0 12px}.bsnd span{color:var(--soft);font-size:14px;min-width:3.6em}
-.bsnd button{flex:1;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:600 14px Lexend,sans-serif;cursor:pointer}
+.bsnd button{flex:1;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:600 14px Lexend,sans-serif;cursor:pointer}
 .bsnd button[aria-pressed=true]{border-color:var(--gold);background:rgba(var(--glow),.07)}
 .bpat{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;cursor:pointer}
 .bpat strong{font:600 15px Lexend,sans-serif}.bpat span{color:var(--soft);font-size:14px}.bpat small{font-size:13px;opacity:.85;display:none}.bpat[aria-pressed=true] small{display:block}
@@ -235,17 +235,32 @@ const PATS=[{name:'Calm',ph:[4,0,6,0],how:'In for 4, out for 6.',why:'A longer b
 // The week starts on Tree (index 2): a pose with more to shape than Mountain, upright like most of the week.
 const FIRST=2;
 const PHN=['Breathe in','Hold','Breathe out','Rest'];
-// Breath tone: a soft hum that follows the light, rising as you breathe in and falling as you breathe out, quiet in the holds.
-// Made in the browser, no audio files. Off unless chosen in the breath step; it starts on a tap, as phones require.
-let AC=null,TN=null,toneAt=0;
-function audioOn(){if(!S.sound)return;try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();
-  const m=AC.createGain(),lp=AC.createBiquadFilter();m.gain.value=0;lp.type='lowpass';lp.frequency.value=700;lp.Q.value=0.4;lp.connect(m);m.connect(AC.destination);
-  const os=[[1,0.6],[0.5,0.3],[1.5,0.16],[2.006,0.08]].map(([r,gv])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=165*r;g.gain.value=gv;o.connect(g);g.connect(lp);o.start();return[o,r]});TN={m,os}}
- if(AC.state==='suspended')AC.resume()}catch(e){}}
+// Breath sounds, made in the browser (no audio files), off unless chosen in the breath step; they start on a tap, as phones require.
+//  waves: soft filtered noise that swells as you breathe in and ebbs as you breathe out, like a slow wave
+//  bowl:  a singing-bowl tone struck as each breath in (higher) and breath out (lower) begins, then fading
+//  hum:   a low, quiet hum that rises a little with the breath in
+let AC=null,M=null,V={},toneAt=0,lastPh=-1;
+const SNDS=[['','Off'],['waves','Waves'],['bowl','Bowl'],['hum','Hum']];
+function audioOn(){if(!S.sound)return;try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();M=AC.createGain();M.connect(AC.destination)}
+ if(AC.state==='suspended')AC.resume();voice(S.sound)}catch(e){}}
+function voice(n){if(!AC||V[n])return;const g=AC.createGain();g.gain.value=0;g.connect(M);
+ if(n==='waves'){const len=AC.sampleRate*4,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);let b0=0,b1=0,b2=0;
+  for(let i=0;i<len;i++){const w=Math.random()*2-1;b0=0.99765*b0+w*0.099046;b1=0.963*b1+w*0.2965164;b2=0.57*b2+w*1.0526913;d[i]=(b0+b1+b2+w*0.1848)*0.2}
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter();s.buffer=buf;s.loop=true;f.type='lowpass';f.frequency.value=300;f.Q.value=0.5;s.connect(f);f.connect(g);s.start();V[n]={g,f}}
+ else if(n==='hum'){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=360;f.connect(g);
+  V[n]={g,os:[[1,0.75],[1.5,0.1]].map(([r,a])=>{const o=AC.createOscillator(),e=AC.createGain();o.type='sine';o.frequency.value=130*r;e.gain.value=a;o.connect(e);e.connect(f);o.start();return[o,r]})}}
+ else if(n==='bowl')V[n]={g}}
+function strike(f0){const v=V.bowl,t=AC.currentTime;if(!v)return;
+ [[1,0.06,7],[2.72,0.016,4],[5.2,0.005,2.2]].forEach(([r,a,d])=>{const o=AC.createOscillator(),e=AC.createGain();o.type='sine';o.frequency.value=f0*r;
+  e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(a,t+0.03);e.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(e);e.connect(v.g);o.start(t);o.stop(t+d+0.1)})}
 // lv: how full the breath is (0 to 1); ph: 0 in, 1 hold, 2 out, 3 rest; k: loudness (0 for silence)
-window.beamTone=(lv,ph,k)=>{if(!TN)return;const n=performance.now();if(n-toneAt<60)return;toneAt=n;
- const t=AC.currentTime,on=S.sound&&!document.hidden&&k>0&&(ph===0||ph===2),f=165*(1+0.3*lv);
- TN.m.gain.setTargetAtTime(on?0.13*k*(0.12+0.88*lv):0,t,0.25);TN.os.forEach(([o,r])=>o.frequency.setTargetAtTime(f*r,t,0.15))};
+window.beamTone=(lv,ph,k)=>{if(!AC)return;const on=!!S.sound&&!document.hidden&&k>0;
+ if(on&&S.sound==='bowl'&&ph!==lastPh&&(ph===0||ph===2))strike(ph===0?392:294);lastPh=on?ph:-1;
+ const n=performance.now();if(n-toneAt<60)return;toneAt=n;const t=AC.currentTime,br=ph===0||ph===2;
+ for(const key in V){const v=V[key],act=on&&key===S.sound;
+  if(key==='waves'){v.g.gain.setTargetAtTime(act&&br?0.16*k*(0.2+0.8*lv):0,t,0.35);v.f.frequency.setTargetAtTime(250+1000*lv,t,0.25)}
+  else if(key==='hum'){v.g.gain.setTargetAtTime(act&&br?0.035*k*(0.2+0.8*lv):0,t,0.35);v.os.forEach(([o,r])=>o.frequency.setTargetAtTime(130*(1+0.1*lv)*r,t,0.25))}
+  else v.g.gain.setTargetAtTime(act?k:0,t,0.1)}};
 document.addEventListener('pointerdown',audioOn,true);document.addEventListener('keydown',audioOn,true);
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(S.sound)AC.resume()});
 const EDGE={hip:'Your hips have opened as far as they will today. Breathe out and let them soften.',lean:'Your side body is at its edge. Each exhale gives a little more.',arm:'Your shoulders are at their edge. Let them settle as you breathe out.',knee:'Your knee will not fold further yet. That is fine.'};
@@ -277,7 +292,7 @@ const S={pose:hot.pose??saved.pose??1,pat:hot.pat??saved.pat??0,flex:hot.flex??s
  focus:0.55,mantra:hot.mantra??saved.mantra??'I am here',mine:hot.mine??saved.mine??[],thoughts:[],
  drag:null,ptr:null,edge:null,lastEdge:-99,cycleOk:false,held:0,done:false,seen:{},
  mode:'welcome',mt:0,breaths:0,days:hot.days??saved.days??0,last:hot.last??saved.last??'',grat:hot.grat??saved.grat??[],flowPose:0,t0:0,nextAt:0,gift:'',guide:hot.guide??saved.guide??null,gDays:hot.gDays??saved.gDays??0,
- doneP:hot.doneP??saved.doneP??{},demoed:hot.demoed??saved.demoed??{},sound:hot.sound??saved.sound??null,tut:hot.tut??saved.tut??false,patSet:hot.patSet??saved.patSet??false,theme:THEMES[hot.theme??saved.theme]?(hot.theme??saved.theme):'dusk',pct:false,warm:0,ox:0,depth:1,fa:1,matF:1,doorO:0,doorA:0,shoes:null,mVis:0};
+ doneP:hot.doneP??saved.doneP??{},demoed:hot.demoed??saved.demoed??{},sound:(v=>v===true?'waves':v||null)(hot.sound??saved.sound),tut:hot.tut??saved.tut??false,patSet:hot.patSet??saved.patSet??false,theme:THEMES[hot.theme??saved.theme]?(hot.theme??saved.theme):'dusk',pct:false,warm:0,ox:0,depth:1,fa:1,matF:1,doorO:0,doorA:0,shoes:null,mVis:0};
 const keep=()=>({pose:S.pose,pat:S.pat,flex:S.flex,mantra:S.mantra,mine:S.mine,days:S.days,last:S.last,grat:S.grat,guide:S.guide,gDays:S.gDays,doneP:S.doneP,tut:S.tut,patSet:S.patSet,theme:S.theme,demoed:S.demoed,sound:S.sound});
 const cp=o=>JSON.parse(JSON.stringify(o));
 const SEAT={aL:[10,-14],aR:[10,-14],gL:[80,165],gR:[80,165],lean:0},HSEAT={aL:[22,78],aR:[36,136],gL:[80,165],gR:[80,165],lean:0},seatGoal=()=>cp(PATS[S.pat].hands?HSEAT:SEAT),BOW={aL:[15,139],aR:[15,139],gL:[80,165],gR:[80,165],lean:0};
@@ -682,8 +697,8 @@ function breathStep(){const first=!S.patSet,c=PATS[S.pat];
         :'<p>Still breathing '+c.name+'? Keep it, or pick another. It stays until you change it.</p>')+
   '<div class="bprev" aria-hidden="true"><span class="bdot"></span><b id="bpw">Breathe in</b></div>'+
   '<div class="bpats" role="group" aria-label="Breathing pattern">'+PATS.map((q,i)=>'<button class="bpat" data-bp="'+i+'" aria-pressed="'+(i===S.pat)+'"><strong>'+q.name+'</strong><span>'+q.how+'</span>'+'<small>'+q.why+'</small></button>').join('')+'</div>'+
-  (first?'<p style="font-size:14px;color:var(--soft);margin:0 0 8px">A soft tone can follow the light too, so you can breathe with your eyes closed.</p>':'')+
-  '<div class="bsnd" role="group" aria-label="Sound"><span>Sound</span><button data-snd="0" aria-pressed="'+!S.sound+'">Off</button><button data-snd="1" aria-pressed="'+!!S.sound+'">Breath tone</button></div>'+
+  (first?'<p style="font-size:14px;color:var(--soft);margin:0 0 8px">A soft sound can follow the light too, so you can breathe with your eyes closed. Tap one to hear it.</p>':'')+
+  '<div class="bsnd" role="group" aria-label="Sound"><span>Sound</span>'+SNDS.map(([v,l])=>'<button data-snd="'+v+'" aria-pressed="'+((S.sound||'')===v)+'">'+l+'</button>').join('')+'</div>'+
   '<div class="acts"><button class="primary" data-act="bnext">Next</button><button class="link" data-act="mstep">Back</button></div>';
  bprev()}
 let bpRaf=0;
@@ -723,7 +738,7 @@ function pickGuide(i){if(i!==S.guide||weekDone())S.gDays=0;S.guide=i;save();$('g
 const keepGift=()=>{const v=($('gin')?.value||'').trim();if(v){S.grat=[{d:today(),t:v},...S.grat].slice(0,60);S.gift=v}go('close')};
 card.addEventListener('click',ev=>{const mb=ev.target.closest('[data-m]');if(mb){const x=MOODS[+mb.dataset.m];card.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b===mb));
   $('mline').textContent=x[2];clearTimeout(S.mT);S.mT=setTimeout(()=>{if(S.mode==='welcome'&&$('mline'))mantraStep(x[2])},1300);return}
- const sn=ev.target.closest('[data-snd]');if(sn){S.sound=sn.dataset.snd==='1';save();audioOn();card.querySelectorAll('[data-snd]').forEach(b=>b.setAttribute('aria-pressed',b===sn));return}
+ const sn=ev.target.closest('[data-snd]');if(sn){S.sound=sn.dataset.snd||null;save();audioOn();lastPh=-1;bprev();card.querySelectorAll('[data-snd]').forEach(b=>b.setAttribute('aria-pressed',b===sn));return}
  const bp=ev.target.closest('[data-bp]');if(bp){S.pat=+bp.dataset.bp;S.phase=0;S.pt=0;S.goal=seatGoal();save();chips();card.querySelectorAll('[data-bp]').forEach(b=>b.setAttribute('aria-pressed',b===bp));bprev();return}
  const th=ev.target.closest('[data-th]');if(th){S.theme=th.dataset.th;applyTheme(S.theme);for(const k in thumbCache)delete thumbCache[k];save();card.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b===th));return}
  const pv=ev.target.closest('[data-pv]');if(pv){poseStep(+pv.dataset.pv);return}
