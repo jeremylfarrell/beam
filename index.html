@@ -152,27 +152,13 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 .pinfo{text-align:left;font-size:14px;border-top:1px solid var(--line);padding-top:10px;margin:0 0 12px}.pinfo p{margin:0 0 6px}.pinfo b{color:var(--ink);font-weight:600}.pinfo ul{color:var(--soft);margin:0;padding-left:18px}.pinfo li{margin:2px 0}
 .plib{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .plib .q{margin-bottom:10px}
-.plist{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.pv img{max-width:100%;height:auto}
+.plist{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pv img{max-width:100%;height:auto}
 .pv{background:transparent;border:1px solid var(--line);border-radius:12px;padding:8px 2px;color:var(--ink);font:600 13px "Nunito Sans",sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
 .pv small{color:var(--soft);font-weight:400;font-size:12px}
 .pv:disabled{opacity:.4;cursor:default}
 .pv[aria-pressed=true]{border-color:var(--gold);background:rgba(var(--glow),.07)}
 @media(max-width:600px){header{padding-top:max(8px,env(safe-area-inset-top))}.card h2{font-size:22px}.card{padding:18px 16px 14px}.mantra{bottom:44px}.chips{margin-left:0;width:100%}.guide{top:6px;padding:10px 12px}.meter{top:30%}.say{font-size:15px}}
 @media(prefers-reduced-motion:reduce){#breath,.guide,.meter,.phase,.pat,.say{transition:none}.card,.card.out{animation-duration:.01s}}
-#fl{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:hidden;touch-action:none;opacity:0;transition:opacity .55s ease}#fl.in{opacity:1}
-#flin{position:absolute;left:0;top:0;transform-origin:0 0}
-#flcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-.fltop{position:absolute;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));top:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}
-.flg{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px;max-width:min(430px,60%)}
-.flg b{font:600 16px Lexend,sans-serif}.flg .skt{color:var(--soft);font-size:14px}
-.flg p{margin:3px 0 0;font-size:14px;line-height:1.35;min-height:2.7em}
-.flr{text-align:right;font-size:13px;color:var(--soft)}.flr strong{display:block;font:600 18px Lexend,sans-serif;color:var(--ink);margin-top:4px}.flr button{pointer-events:auto;padding-top:0}
-.flbr{position:absolute;left:0;right:0;bottom:0;height:42px;line-height:42px;overflow:hidden;text-align:center;pointer-events:none;white-space:nowrap;border-top:1px solid var(--line);background:var(--bg2)}
-.flglow{--lv:0;position:absolute;inset:0;transform-origin:50% 100%;transform:scaleY(var(--lv));background:rgba(var(--glow),.28);box-shadow:inset 0 2px 0 var(--gold)}
-.flbr strong,.flbr span:not(.flglow){position:relative}.flbr strong{font:600 16px Lexend,sans-serif;margin-right:10px}.flbr span{color:var(--ink);font-size:14px}
-#flup{position:absolute;left:0;right:0;bottom:0;height:48px;min-height:0;padding:0;border-radius:0;font:600 18px Lexend,sans-serif;animation:soft 1s ease both}#flup[hidden]{display:none}
-#flturn{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;pointer-events:none;transition:opacity .8s;white-space:nowrap}
-#flturn[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -214,7 +200,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
     <div class="test">
       <label for="flex">Practice so far <input id="flex" type="range" min="0" max="1" step="0.01"> <span id="flexv"></span></label>
       <label><input type="checkbox" id="pct"> Show closeness as a number</label>
-      <button class="ghostbtn" id="floortest">Floor test: Child's pose</button> <span id="openv"></span> <span id="focusv"></span>
+      <span id="openv"></span> <span id="focusv"></span>
     </div>
   </details>
 </footer>
@@ -225,9 +211,6 @@ const POSES=[
  {id:'mountain',name:'Mountain',skt:'Tadasana',mean:'"tada" means mountain',cue:'Feet grounded, arms soft by your sides, the crown of your head lifting.',
   rings:['head','haL','haR'],t:{aL:[8,0],aR:[8,0],gL:[3,0],gR:[3,0],lean:0},start:{aL:[30,38],aR:[14,-28],gL:[17,0],gR:[11,22],lean:9},pre:'Most of us arrive a little lopsided.',
   info:['Builds steady, upright posture and awareness of your feet.','Common mistake: locking the knees. Keep them soft.','Easier: stand with feet hip-width apart.','Care: if you feel dizzy, sit down and breathe.']},
- {id:'child',name:'Child\'s pose',skt:'Balasana',mean:'"bala" means child',floor:true,rings:[],cue:'Kneel, sink your hips back toward your heels, and rest your forehead on the mat. Arms long in front of you.',
-  t:{aL:[10,-14],aR:[10,-14],gL:[80,165],gR:[80,165],lean:0,floor:true},pre:'A common start: hips hovering above the heels, head held up.',
-  info:['A resting pose that gently stretches the back, hips and thighs.','Common mistake: hips hovering above the heels. Let them sink only as far as is comfortable.','Easier: a cushion between hips and heels, or under your forehead.','Care: widen the knees, or skip it, if your knees or hips complain.']},
  {id:'tree',name:'Tree',skt:'Vrksasana',mean:'"vrksa" means tree',cue:'Bring one foot to your inner calf or thigh, never the knee. Hands meet at your heart.',
   rings:['fR','haL','haR','head'],t:{aL:[15,139],aR:[15,139],gL:[2,0],gR:[62,150],lean:0},start:{aL:[22,25],aR:[30,-20],gL:[4,8],gR:[36,120],lean:7},pre:'A common start: the foot pressed into the side of the knee, arms loose.',
   info:['Strengthens the standing leg and ankle; opens the hip of the lifted leg.','Common mistake: pressing the foot into the side of the knee.','Easier: rest your toes on the floor beside the standing ankle.','Care: stand near a wall if your balance is unsteady.']},
@@ -242,8 +225,8 @@ const PATS=[{name:'Calm',ph:[4,0,6,0],how:'In for 4, out for 6.',why:'A longer b
  {name:'Box',ph:[4,4,4,4],how:'In 4, hold 4, out 4, hold 4.',why:'Even and steady. Good when you feel tired or scattered.'},
  {name:'4-7-8',ph:[4,7,8,0],how:'In 4, hold 7, out 8.',why:'Slow and deep. Skip it if holding your breath feels uncomfortable.'},
  {name:'Belly',ph:[4,0,6,0],hands:true,how:'One hand on your chest, one on your belly. In 4, out 6.',why:'Breathe so the belly hand rises and the chest hand stays almost still. Low, slow breathing that calms.'}];
-// The week starts on Tree (index 2): a pose with more to shape than Mountain, upright like most of the week.
-const FIRST=2;
+// The rotation starts on Tree (index 1): a pose with more to shape than Mountain.
+const FIRST=1;
 const PHN=['Breathe in','Hold your breath','Breathe out','Rest'];
 // Breath sounds, made in the browser (no audio files), off unless chosen in the breath step; they start on a tap, as phones require.
 //  waves: soft filtered noise that swells as you breathe in and ebbs as you breathe out, like a slow wave
@@ -284,7 +267,7 @@ const $=id=>document.getElementById(id);
 const cv=$('cv');let ctx=cv.getContext('2d');
 let saved={};try{saved=JSON.parse(localStorage.getItem('shapepose')||'{}')}catch(e){}
 const hot=window.claude&&window.claude.hot&&window.claude.hot.data||{};
-// Colour themes. Page colours are CSS variables; the drawn scene reads window.BT (the floor screen too).
+// Colour themes. Page colours are CSS variables; the drawn scene reads window.BT.
 const THEMES={
  dusk:{name:'Dusk',scheme:'dark',bg:'#191d33',bg2:'#2a2343',ink:'#f3effa',soft:'#b9b3cf',gold:'#ffd58a',sage:'#7fa391',line:'rgba(243,239,250,.14)',panel:'rgba(20,22,40,.72)',onGold:'#2a2140',card:'rgba(29,27,51,.95)',card2:'#1d1b33',field:'#14132a',
   glow:'255,213,138',ghost:'243,239,250',wall:['#232846','#30264a','#1c1830'],floor:'#1a1630',doorIn:'#17152b',door:'#3a3359',doorEdge:'#4b4370',mat:'#7fa391',matD:'#5f8574',
@@ -303,7 +286,7 @@ function applyTheme(id){const t=THEMES[id]||THEMES.dusk,r=document.documentEleme
  ['bg','bg2','ink','soft','gold','sage','line','panel','onGold','card','card2','field','glow'].forEach(k=>r.setProperty('--'+k,t[k]));r.colorScheme=t.scheme;
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.bg}
 applyTheme(hot.theme??saved.theme);
-const S={pose:hot.pose??saved.pose??1,pat:hot.pat??saved.pat??0,flex:hot.flex??saved.flex??0.15,open:0,
+const S={pose:Math.min(hot.pose??saved.pose??1,POSES.length-1),pat:hot.pat??saved.pat??0,flex:hot.flex??saved.flex??0.15,open:0,
  cur:{aL:[8,0],aR:[8,0],gL:[3,0],gR:[3,0],lean:0},goal:{aL:[8,0],aR:[8,0],gL:[3,0],gR:[3,0],lean:0},sec:{lean:0,arm:0,tor:0},shift:null,t:0,phase:0,pt:0,level:0,hold:false,sync:0.5,
  focus:0.55,mantra:hot.mantra??saved.mantra??'I am here',mine:hot.mine??saved.mine??[],thoughts:[],
  drag:null,ptr:null,edge:null,lastEdge:-99,cycleOk:false,held:0,done:false,seen:{},
@@ -318,15 +301,15 @@ const GUIDES=[
  {name:'Asha',about:'Warm and unhurried. Has taught for thirty years and still wobbles in Tree.',skin:'#8d5a3b',hair:'#d6d0c8',hs:'bun',top:'#c98fa6',build:15,
   hello:(n,first,last)=>first?'I\'m Asha. I\'ll be with you this week. We\'ll go gently.':last?'Our last day together this week. Thank you for showing up.':'Day '+n+' together. I\'m glad you came back.',
   seat:'Settle in. Nothing to fix yet. Just breathe.',closer:'Getting closer. Breathe out and let it soften.',done:'Stay as long as you like. When you are ready, come to sit.',bye:'Rest well. I\'ll be here tomorrow.',
-  pose:{mountain:'Every pose begins here. It looks like standing, but it is standing on purpose.',tree:'Trees sway and still stand. Let yourself wobble.',warrior:'This warrior is steady, not fierce. Strong legs, soft face.',triangle:'Make a long shape, not a low one. Length matters more than reach.',child:'A pose for resting. Come down to the floor and let the ground hold you.'}},
+  pose:{mountain:'Every pose begins here. It looks like standing, but it is standing on purpose.',tree:'Trees sway and still stand. Let yourself wobble.',warrior:'This warrior is steady, not fierce. Strong legs, soft face.',triangle:'Make a long shape, not a low one. Length matters more than reach.'}},
  {name:'Theo',about:'Plain-spoken. Came to yoga for a sore back and stayed for the quiet.',skin:'#e7c3a0',hair:'#3b2b22',hs:'short',top:'#7fa391',build:10,
   hello:(n,first,last)=>first?'I\'m Theo. Short practice, no pressure. Let\'s see how it goes.':last?'Last day of our week. You kept coming back. That\'s the whole trick.':'Day '+n+'. Good to see you.',
   seat:'Sit however works. A chair is fine. Just breathe.',closer:'Closer. Breathe out, ease in.',done:'Hold it a moment. Then come and sit.',bye:'That\'s it for today. See you tomorrow.',
-  pose:{mountain:'Looks easy. Most of us stand pretty crooked, though.',tree:'Wobbling is part of it. Use a wall if you like.',warrior:'This one works the legs. You\'ll feel it, and that\'s normal.',triangle:'Don\'t chase the floor. A hand on your shin is fine.',child:'The easy one. Get down, fold forward, breathe.'}},
+  pose:{mountain:'Looks easy. Most of us stand pretty crooked, though.',tree:'Wobbling is part of it. Use a wall if you like.',warrior:'This one works the legs. You\'ll feel it, and that\'s normal.',triangle:'Don\'t chase the floor. A hand on your shin is fine.'}},
  {name:'Mina',about:'Playful and curious. Has a picture in mind for every pose.',skin:'#c99a6e',hair:'#1f1a1a',hs:'curls',top:'#8aa0d6',build:12,
   hello:(n,first,last)=>first?'Hi, I\'m Mina! This week we\'ll make some shapes together.':last?'Last day of our week! Let\'s make it a nice one.':'Day '+n+'! Ready to play?',
   seat:'Imagine your breath is a slow tide, coming in and going out.',closer:'Nearly there. Melt into it on the out-breath.',done:'Enjoy the shape. Then float down to your seat.',bye:'Lovely work. See you tomorrow!',
-  pose:{mountain:'Picture roots under your feet and a string lifting your head.',tree:'Grow some branches. A little sway in the wind is allowed.',warrior:'Arms like a long bridge, front knee like a strong pillar.',triangle:'Imagine you\'re flat between two panes of glass.',child:'Curl up small, like a seed resting in the soil.'}}];
+  pose:{mountain:'Picture roots under your feet and a string lifting your head.',tree:'Grow some branches. A little sway in the wind is allowed.',warrior:'Arms like a long bridge, front knee like a strong pillar.',triangle:'Imagine you\'re flat between two panes of glass.'}}];
 const gd=()=>GUIDES[S.guide??0];
 function av(g,s){const w=g.build,id='c'+Math.random().toString(36).slice(2,8),h=g.hair;
  const hair=g.hs==='bun'?'<circle cx="20" cy="8.5" r="4" fill="'+h+'"/><path d="M12.2 17 A7.8 7.8 0 0 1 27.8 17 Q20 12 12.2 17Z" fill="'+h+'"/>':
@@ -360,14 +343,14 @@ const canSit=()=>S.mode==='pose'&&!S.sitting&&(S.done||S.mt>60);
 function sit(){if(!canSit())return;S.sitting=true;S.riseT=S.t;up();S.goal=cp(BOW);S.closing=true;S.nextMode='breathe';S.nextAt=S.t+4.8}
 // Watch first: the first time you meet a pose, the figure moves into it slowly by itself, holds, and comes back,
 // then the rings appear for your turn. A tap on the figure skips it.
-function demoStart(){const p=POSES[S.pose];if(S.mode!=='pose'||p.floor||S.demoed[p.id])return;S.demo={t:0,st:0}}
+function demoStart(){const p=POSES[S.pose];if(S.mode!=='pose'||S.demoed[p.id])return;S.demo={t:0,st:0}}
 function demoStep(dt){const d=S.demo,p=POSES[S.pose];if(!d)return;d.t+=dt;
  if(d.st===0&&d.t>2.6){d.st=1;S.goal=cp(p.t);S.riseT=S.t}
  else if(d.st===1&&d.t>8){d.st=2;S.goal=cp(p.start||STAND);S.riseT=S.t}
  else if(d.st===2&&d.t>10.6)demoEnd()}
 function demoEnd(){const p=POSES[S.pose];if(!S.demo)return;if(S.demo.st<2){S.goal=cp(p.start||STAND);S.riseT=S.t}S.demo=null;S.demoed[p.id]=true;save();
  S.held=0;S.done=false;cycleBest=0;S.intro=4;S.mt=0}
-function arrive(){const p=POSES[S.pose];if(p.floor){S.goal=cp(SEAT);S.held=0;S.done=false;return}standTall();if(p.start){S.goal=cp(p.start);S.stoodAt=-99}}
+function arrive(){const p=POSES[S.pose];standTall();if(p.start){S.goal=cp(p.start);S.stoodAt=-99}}
 function ground(){if(S.drag)return;const g=S.goal,b=fk(g,0),d=b.fR[1]-b.fL[1];if(Math.abs(d)<1||Math.abs(d)>0.35*G.u)return;
  const low=d>0?['fR','gR','hR',0]:['fL','gL','hL',1],high=d>0?['fL','gL','hL',1]:['fR','gR','hR',0],bot=Math.max(b.fR[1],b.fL[1]),top=Math.min(b.fR[1],b.fL[1]);
  const H=b[high[2]],x=b[high[0]][0];if(Math.hypot(x-H[0],bot-H[1])<=2*G.u-2){const r=limbIK(H,0,high[3],[x,bot],G.L1,G.L2);g[high[1]]=[r[0],r[1]];return}
@@ -459,7 +442,6 @@ function dress(ctx,back,front,bc,fc,grad,edge,lv){ctx.lineJoin='round';ctx.save(
  ctx.strokeStyle=edge;ctx.lineWidth=2;front.forEach(p=>ctx.stroke(p));front.forEach((p,i)=>{ctx.fillStyle=grad(fc[i][0],fc[i][1]);ctx.fill(p)});
  // a faint seam where cloth meets cloth, so the top reads over the leggings
  ctx.save();ctx.globalAlpha=0.35;ctx.lineWidth=1.2;front.slice(1,2).forEach(p=>ctx.stroke(p));ctx.restore()}
-window.beamDress=dress;
 function scene(lv){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,BT.wall[0]);g.addColorStop(0.75,BT.wall[1]);g.addColorStop(1,BT.wall[2]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  const lamp=ctx.createRadialGradient(W*0.86,H*0.12,0,W*0.86,H*0.12,H*0.7);lamp.addColorStop(0,'rgba('+BT.glow+',.16)');lamp.addColorStop(1,'rgba('+BT.glow+',0)');ctx.fillStyle=lamp;ctx.fillRect(0,0,W,H);
  ctx.fillStyle=BT.floor;ctx.fillRect(0,G.floor,W,H-G.floor);
@@ -594,8 +576,8 @@ function outro(T,dt){const t=OUT0-T;S.doorA=Math.min(1,S.doorA+dt*0.6);
  intro(t,dt);S.doorO=sm((IN.walk[1]+0.8-t)/0.9)*sm(t/1.0);return false}
 function leaveStart(){S.shoes=[{side:1,off:IN.shoeR[0]+0.55,rest:true},{side:-1,off:IN.shoeL[0]+0.55,rest:true}];S.vel=null}
 let cycleBest=0;
-function endCycle(){if(S.floorOn||S.demo)return;if(S.mode==='breathe'){if(S.breaths<3){S.breaths++;if(S.breaths===3){S.nextMode=S.closing?'reflect':'pose';S.nextAt=S.t+(S.closing?2.5:0.3)}}return}
- if(!live()||S.done||POSES[S.pose].floor)return;const p=POSES[S.pose],req=0.78+0.12*S.flex,honest=cycleBest>=0.5&&S.t-S.lastEdge<15;
+function endCycle(){if(S.demo)return;if(S.mode==='breathe'){if(S.breaths<3){S.breaths++;if(S.breaths===3){S.nextMode=S.closing?'reflect':'pose';S.nextAt=S.t+(S.closing?2.5:0.3)}}return}
+ if(!live()||S.done)return;const p=POSES[S.pose],req=0.78+0.12*S.flex,honest=cycleBest>=0.5&&S.t-S.lastEdge<15;
  if(cycleBest>=req||honest){S.held++;if(S.held>=3){S.done=true;S.flex=Math.min(1,S.flex+0.06);S.doneP[p.id]=(S.doneP[p.id]||0)+1;save();
   const end=S.mode==='pose'?' '+gd().done:' Namaste.';
   S.doneMsg=(cycleBest>=req?'You found '+p.name+'.'+(S.mode==='pose'?'':' Palms together, a slow bow.'):'That is your '+p.name+' for today. A close, honest version counts.')+end}}else S.held=0;cycleBest=0}
@@ -621,7 +603,7 @@ function ui(sc){const p=POSES[S.pose],br=S.mode==='breathe';$('pname').textConte
  if(S.wantSay!==sy.textContent&&!sayT){if(!sy.textContent)sy.textContent=S.wantSay;else{sy.style.opacity=0;sayT=setTimeout(()=>{sy.textContent=S.wantSay;sy.style.opacity=1;sayT=0},260)}}
  $('flexv').textContent=S.flex<0.2?'first days':S.flex<0.6?'a few weeks':'many weeks';$('openv').textContent='Body opening today: '+Math.round(S.open*100)+'%';$('focusv').textContent='Focus: '+Math.round(S.focus*100)+'%'}
 let last=performance.now(),sayT=0;
-function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;S.t+=dt;S.mt+=dt;if(S.nextAt&&S.t>=S.nextAt){S.nextAt=0;go(S.nextMode||'pose')}if(W&&H){breathe(dt);if(!S.floorOn&&now-(S.bpT||0)>250)beamTone(S.level,S.phase,still()||S.demo?0:S.mode==='breathe'?1:live()?0.5:0);
+function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;S.t+=dt;S.mt+=dt;if(S.nextAt&&S.t>=S.nextAt){S.nextAt=0;go(S.nextMode||'pose')}if(W&&H){breathe(dt);if(now-(S.bpT||0)>250)beamTone(S.level,S.phase,still()||S.demo?0:S.mode==='breathe'?1:live()?0.5:0);
  const dimT=S.mode==='gone'?0.75:S.mode==='leave'?(S.mt>OUT0-1?0.75:0.15):S.sitting||S.mode==='reflect'||S.mode==='close'?0.22:0;S.dim=(S.dim||0)+(dimT-(S.dim||0))*Math.min(1,dt*0.6);
  if(S.mode==='gone'){}else if(S.mode==='leave'){if(outro(S.mt,dt))go('gone')}else if(S.mode==='enter'){if(S.inNeed){S.inNeed=false;enterStart();S.mt=0}if(intro(S.mt,dt))ease(dt);if(S.mt>=IN.end){enterEnd();go('welcome')}}else{ease(dt);if(S.doorA>0.35)S.doorA=Math.max(0.35,S.doorA-dt*0.5)}mind(dt);
  if(S.demo)demoStep(dt);
@@ -641,7 +623,7 @@ const up=()=>{if(S.drag){hard();S.lastK=S.drag.key}S.drag=null;S.ptr=null;S.edge
 const bt=$('breath'),hon=v=>{S.hold=v;bt.classList.toggle('on',v);if(v&&S.mode==='breathe'&&S.waiting){S.waiting=false;S.phase=0;S.pt=0;S.inh=true;if(S.mt<SETTLE)S.mt=SETTLE}};
 bt.addEventListener('pointerdown',ev=>{ev.preventDefault();bt.setPointerCapture(ev.pointerId);hon(true)});['pointerup','pointercancel'].forEach(n=>bt.addEventListener(n,()=>hon(false)));bt.addEventListener('contextmenu',ev=>ev.preventDefault());
 window.addEventListener('keydown',ev=>{if(ev.target!==bt&&ev.target.closest&&ev.target.closest('input,button,summary'))return;if(ev.code==='Space'&&ev.repeat&&ev.target===bt)ev.preventDefault();if(ev.code==='Space'&&!ev.repeat){ev.preventDefault();hon(true)}});window.addEventListener('keyup',ev=>{if(ev.code==='Space')hon(false)});
-function chips(){$('poses').innerHTML=POSES.map((p,i)=>p.floor?'':'<button class="chip" data-i="'+i+'" aria-pressed="'+(i===S.pose)+'">'+p.name+'</button>').join('');
+function chips(){$('poses').innerHTML=POSES.map((p,i)=>'<button class="chip" data-i="'+i+'" aria-pressed="'+(i===S.pose)+'">'+p.name+'</button>').join('');
 }
 $('poses').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;S.pose=+b.dataset.i;arrive();cycleBest=0;S.intro=0;more(false);save();chips()});
 function more(open){const p=POSES[S.pose],m=$('more');m.hidden=!open;$('revisit').setAttribute('aria-expanded',open);$('revisit').textContent=open?'Close':'Read more';
@@ -676,8 +658,8 @@ function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flo
  $('gav').innerHTML=av(gd(),30);$('gav').title='Your guide, '+gd().name;
  if(m==='welcome'||m==='pose')S.closing=false;if(m!=='pose')S.demo=null;
  if(m==='welcome'){S.flowPose=(S.days+FIRST)%POSES.length;S.gift='';S.goal=cp(SEAT);if((S.guide==null&&S.days>0)||weekDone())picker();else welcome()}
- if(m==='breathe'){S.waiting=true;S.t0=S.t;S.breaths=0;S.phase=0;S.pt=0;S.inh=false;S.goal=seatGoal();if(!S.closing&&POSES[S.flowPose].floor)setTimeout(floorSession,700)}
- if(m==='pose'){S.pose=S.flowPose;S.riseT=S.t;arrive();cycleBest=0;S.intro=0;more(false);chips();if(POSES[S.pose].floor)setTimeout(floorPose,900);else{S.demo=null;demoStart()}}
+ if(m==='breathe'){S.waiting=true;S.t0=S.t;S.breaths=0;S.phase=0;S.pt=0;S.inh=false;S.goal=seatGoal()}
+ if(m==='pose'){S.pose=S.flowPose;S.riseT=S.t;arrive();cycleBest=0;S.intro=0;more(false);chips();S.demo=null;demoStart()}
  if(m==='reflect'){S.goal=cp(BOW);card.innerHTML='<h2>One small thank-you</h2><p class="q">'+PROMPTS[S.days%PROMPTS.length]+'</p><div class="row"><input id="gin" maxlength="120" placeholder="A few words is plenty" aria-label="Something you are grateful for"></div>'+
    '<p>Saved only on this device.</p><div class="acts"><button class="primary" data-act="keep">Keep it</button><button class="link" data-act="close">Skip</button></div>'}
  if(m==='close'){S.goal=cp(BOW);if(S.last!==today()){S.days++;S.gDays++;S.last=today()}save();const mins=Math.max(1,Math.round((S.t-S.t0)/60));
@@ -686,16 +668,8 @@ function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flo
    (S.grat.length>1?'<details><summary>Your thank-yous</summary><ul>'+S.grat.slice(0,10).map(g=>'<li>'+esc(g.t)+'</li>').join('')+'</ul></details>':'')}
  if(m==='leave')leaveStart();
  if(m==='gone')card.innerHTML='<h2>Until tomorrow</h2><div class="ghead" style="justify-content:center">'+av(gd(),40)+'<p>'+gd().bye+'</p></div><div class="acts"><button class="primary" data-act="enter">Come back in</button></div>';
- if(m==='free'){if(POSES[S.pose].floor)S.pose=0;standTall();chips()}}
+ if(m==='free'){standTall();chips()}}
 const weekDone=()=>S.gDays>=7&&S.last!==today();
-// A floor pose is shaped on its own side-view screen (the phone on its side), then the practice goes on as usual.
-// On a floor day the phone turns once: three breaths kneeling, the pose, three breaths to rest, then back upright to reflect.
-function floorSession(){const p=POSES[S.flowPose];if(S.mode!=='breathe'||!p.floor||!window.beamFloor||S.floorOn)return;S.pose=S.flowPose;S.floorOn=true;
- window.beamFloor.open({flow:true,session:true,ph:PATS[S.pat].ph,demo:!S.demoed[p.id],demoDone:()=>{S.demoed[p.id]=true;save()},done:ok=>{S.floorOn=false;if(S.mode!=='breathe')return;
-  if(ok){S.doneP[p.id]=(S.doneP[p.id]||0)+1;S.flex=Math.min(1,S.flex+0.06);save()}S.closing=true;go('reflect')}})}
-function floorPose(){const p=POSES[S.pose];if(S.mode!=='pose'||!p.floor||!window.beamFloor)return;
- window.beamFloor.open({flow:true,done:ok=>{if(S.mode!=='pose')return;if(ok){S.doneP[p.id]=(S.doneP[p.id]||0)+1;S.flex=Math.min(1,S.flex+0.06);save()}
-  S.done=true;S.doneMsg=ok?'You found '+p.name+'.':'That is your '+p.name+' for today.';sit()}})}
 // One short card and one button. Everything that can be changed, and everything to read, waits behind a tap.
 const SAFE='Move gently and only as far as feels good. Stop if anything hurts, and check with a doctor first if you have an injury or health condition.';
 function welcome(){const g=gd(),hr=new Date().getHours(),done=S.last===today(),q=POSES[S.flowPose],n=S.gDays+(done?0:1),opt=(a,l,v)=>'<button class="opt" data-act="'+a+'">'+l+'<span>'+v+' ›</span></button>';
@@ -737,7 +711,6 @@ function bprev(){cancelAnimationFrame(bpRaf);const t0=performance.now();
 
 // A small drawing of a pose's finished shape, made with the same body proportions as the figure.
 function thumb(t,h){const key=JSON.stringify(t)+'|'+h;if(thumbCache[key])return thumbCache[key];
- if(t.floor)return window.beamFloor?(thumbCache[key]=window.beamFloor.thumb(h)):'';
  const geo=k=>({u:k,cx:0,floor:0,L1:k,L2:k,T:1.15*k,U:0.62*k,F:0.58*k,hw:0.18*k,sw:0.36*k,hr:0.25*k,nk:0.16*k});
  const g0=G,ox=S.ox,c0=ctx;S.ox=0;G=geo(1);const b1=fk(Object.assign({},t),0);
  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;Object.values(b1).forEach(p=>{if(Array.isArray(p)){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}});
@@ -752,7 +725,7 @@ const thumbCache={};
 // Today's pose, and every pose practiced so far.
 function poseStep(view){const i=view??S.flowPose,p=POSES[i],other=i!==S.flowPose,n=S.doneP[p.id]||0;
  card.innerHTML='<h2>'+(other?p.name:'Today\'s pose')+'</h2>'+thumb(p.t,88)+'<p class="q">'+p.name+' <span class="skt">'+p.skt+'</span></p>'+
-  '<p>'+p.info[0]+' '+(n?'You have practiced it '+(n===1?'once':n+' times')+'.':'')+(p.floor?' You\'ll turn your phone on its side for this one.':'')+'</p>'+
+  '<p>'+p.info[0]+' '+(n?'You have practiced it '+(n===1?'once':n+' times')+'.':'')+'</p>'+
   '<details class="fold"><summary>Read more</summary><div class="pinfo"><p><b>'+gd().name+':</b> &ldquo;'+gd().pose[p.id]+'&rdquo;</p><p><b>'+p.skt+':</b> '+p.mean+'.</p><p><b>How:</b> '+p.cue+'</p><ul>'+p.info.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ul><p class="safe">'+SAFE+'</p></div></details>'+
   '<div class="acts">'+(other?'<button class="primary" data-act="swap" data-i="'+i+'">Practice this today</button><button class="link" data-act="today">Back to today\'s pose</button>':'<button class="primary" data-act="back">Done</button>')+'</div>'+
   '<div class="plib"><p class="q">Your poses</p><div class="plist" role="group" aria-label="Your poses">'+POSES.map((q,j)=>{const c=S.doneP[q.id]||0,today=j===S.flowPose;
@@ -778,227 +751,6 @@ $('skip').addEventListener('click',skipIn);$('tipok').addEventListener('click',(
 if(/[?&]test\b/.test(location.search))$('testing').hidden=false;
 chips();S.cur=cp(SEAT);S.goal=cp(SEAT);if(matchMedia('(prefers-reduced-motion: reduce)').matches){S.doorA=0;go('welcome')}else go('enter');requestAnimationFrame(frame);
 try{if('serviceWorker'in navigator&&window.top===window&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-}
-</script>
-<script>
-// Floor test: Child's pose (Balasana), seen from the side, on a mat that runs across the screen.
-// Self-contained so it cannot disturb the daily practice. Opened from Testing controls.
-// The phone is meant to be on its side. If the screen stays upright (rotation lock, or the installed
-// app being fixed to portrait), the whole scene is drawn turned a quarter so it still fills the screen.
-{
-const D=Math.PI/180,$=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const dir=a=>[Math.cos(a),Math.sin(a)],add=(p,v,k)=>[p[0]+v[0]*k,p[1]+v[1]*k],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-const ang=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
-// Angles for the torso and head are kept in one unbroken range: -90° is straight up, -180° is forward
-// (the figure faces left), and below -180° tips toward the floor.
-const norm=a=>{while(a>Math.PI/2)a-=2*Math.PI;while(a<=-1.5*Math.PI)a+=2*Math.PI;return a};
-let opts=null,sess=false,el,cv,ctx,raf=0,rot=false,LW=0,LH=0,G=null,F=null;
-const LINES={
- pre:'A common start: hips hovering above the heels, head held up, hands resting on the thighs.',
- cue:'Kneel, then let your hips sink back toward your heels and your forehead rest on the mat. Arms long in front of you.',
- hip:'Drag the ring at your hips back toward your heels.',
- head:'Let your head come down until your forehead rests on the mat.',
- hand:'Reach your arms long in front of you, palms on the mat.',
- edge:'Your hips will settle closer to your heels with each breath out.',
- near:'Nearly there. Let each breath out soften you a little further.',
- rest:'Rest here. Breathe into the back of your body and feel it rise.',
- sit:'Kneel and sit back on your heels, or on a cushion. Hands rest on your thighs; let your spine grow tall.',
- sit2:'Follow the light. Three slow breaths before the pose.',
- back:'Rise slowly back to sitting on your heels. Three slow breaths to close.',
- back2:'Notice how you feel now.',
- watch:'Watch first. Hips back, forehead down, arms long.',
- turn:'Now your turn. Drag the gold rings.'};
-const PHW=['Breathe in','Hold','Breathe out','Rest'];
-
-function open(o){
- if(el)return;opts=o&&o.flow?o:null;sess=!!(opts&&opts.session);
- el=document.createElement('div');el.id='fl';el.setAttribute('role','dialog');el.setAttribute('aria-label',"Floor test: Child's pose");
- el.innerHTML='<div id="flin"><canvas id="flcv" aria-label="Figure kneeling on a mat, to shape into Child\'s pose"></canvas>'+
-  '<div class="fltop"><div class="flg"><b>Child\'s pose</b> <span class="skt">Balasana</span><p id="flsay"></p></div>'+
-  '<div class="flr"><button class="link" id="flx">'+(opts?'Skip this pose':'Leave the test')+'</button><strong id="flw">Finding it</strong></div></div>'+
-  '<div class="flbr"><span class="flglow" id="flglow"></span><strong id="flph">Breathe in</strong><span id="flsy">Breathe in with the light</span></div>'+
-  '<button class="primary" id="flup" hidden>Come back up</button></div>'+
-  '<div id="flturn">Turn your phone on its side</div>';
- document.body.appendChild(el);void el.offsetWidth;el.classList.add('in');cv=$('flcv');ctx=cv.getContext('2d');
- $('flx').onclick=()=>sess?skip():close(F.done);$('flup').onclick=()=>sess?toRest(true):close(true);
- F={f:0.32,fG:0.32,th:-112*D,hdG:null,hdLock:null,haG:null,maxF:0.84,t:0,phase:0,pt:0,bp:0,ph:(opts&&opts.ph)||[4,0,6,0],breaths:0,drag:null,warm:0,s:0,good:0,done:false,say:'pre',sayT:0,outs:0,lv:0,stage:'pose',ok:false};
- lay();
- // Start: the mistake. Hips lifted, head up, hands resting on the thighs.
- const p=solve(true);F.hdG=add(p.S,dir(-100*D),0.5*G.u);F.haG=add(p.H,[p.K[0]-p.H[0],p.K[1]-p.H[1]],0.8);F.haG[1]-=0.14*G.u;
- target();
- if(sess)toSeat('breathe');
- cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',move);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
- addEventListener('resize',relay);
- setTimeout(()=>{const t=$('flturn');if(t)t.style.opacity=0},4000);
- let last=performance.now();const loop=now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;step(dt);draw(now/1000);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
-}
-// Session stages. Seated: hips on the heels, spine tall, head up, hands on the thighs; no rings to drag.
-function seatGoals(){const u=G.u,L=legs(),H=hipAt(L,0.97);return{f:0.97,hd:[H[0]-0.05*u,H[1]-2.3*u],ha:[H[0]+(L.K[0]-H[0])*0.55,H[1]+(L.K[1]-H[1])*0.55-0.16*u]}}
-function toSeat(stage){const g=seatGoals();F.stage=stage;F.breaths=0;F.fG=g.f;F.hdTo=g.hd;F.haTo=g.ha;F.drag=null;F.t=0;F.say=stage==='breathe'?'sit':'back';F.sayT=0;
- if(stage==='breathe'){F.f=g.f;F.hdG=g.hd.slice();F.haG=g.ha.slice();F.th=-90*D}
- $('flx').textContent=stage==='breathe'?'Skip to the pose':'Finish';$('flup').hidden=true;$('flw').textContent='1 of 3 breaths'}
-function toPose(){const u=G.u;F.stage='pose';F.t=0;F.good=0;F.done=false;F.say='pre';F.sayT=0;F.fG=0.32;
- const H=hipAt(legs(),0.32),L=legs();F.hdTo=[H[0]-0.35*u,H[1]-2.2*u];F.haTo=[H[0]+(L.K[0]-H[0])*0.8,H[1]+(L.K[1]-H[1])*0.8-0.14*u];
- $('flx').textContent='Skip this pose';$('flw').textContent='Finding it';
- F.startHd=F.hdTo.slice();F.startHa=F.haTo.slice();if(opts&&opts.demo&&!F.demoed){F.demoOn=true;F.demoT=0;F.dA=F.dB=0}}
-function endDemo(){if(!F.demoOn)return;F.demoOn=false;F.demoed=true;F.fG=0.32;F.hdTo=F.startHd.slice();F.haTo=F.startHa.slice();F.t=0;F.good=0;F.say='cue';F.sayT=-9;if(opts&&opts.demoDone)opts.demoDone()}
-function toRest(ok){F.ok=F.ok||!!ok;toSeat('rest')}
-function skip(){if(F.stage==='breathe')toPose();else if(F.stage==='pose')toRest(F.done);else close(F.ok)}
-// The app behind moves on at once while the side view fades away over it.
-function close(ok){if(!el||el.dataset.closing)return;el.dataset.closing='1';const o=opts,me=el;opts=null;if(o)o.done(!!ok);me.classList.remove('in');
- setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',relay);me.remove();if(el===me)el=null},560)}
-// A small side-view picture of the finished pose, for the pose list.
-function thumb(h){const d=devicePixelRatio||1,u=h/1.15,w=Math.round(3.9*u),keep=[ctx,G,F,LW,LH],c=document.createElement('canvas');c.width=Math.round(w*d);c.height=Math.round(h*d);
- try{ctx=c.getContext('2d');ctx.scale(d,d);LW=w;LH=h;G={u,fy:h-0.08*u,ax:w-0.75*u};F={f:0.97,fG:0.97,th:-100*D,hdG:null,haG:null,maxF:1,lv:0};target();F.th=F.T.th;
-  ctx.strokeStyle=BT.mat;ctx.lineWidth=Math.max(1.5,0.07*u);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0.05*u,G.fy+0.03*u);ctx.lineTo(w-0.05*u,G.fy+0.03*u);ctx.stroke();figure(F.T.pose,0)}
- finally{[ctx,G,F,LW,LH]=keep}
- return '<img class="pthumb" src="'+c.toDataURL()+'" width="'+w+'" height="'+h+'" alt="">'}
-window.beamFloor={open,thumb};
-function relay(){if(!el)return;const keep={f:F.f};lay();target();F.f=keep.f;F.lastH=null}
-
-function lay(){
- const w=innerWidth,h=innerHeight;rot=h>w;LW=rot?h:w;LH=rot?w:h;
- const box=$('flin');box.style.width=LW+'px';box.style.height=LH+'px';
- box.style.transform=rot?'translateX('+w+'px) rotate(90deg)':'none';
- $('flturn').hidden=!rot;
- const d=devicePixelRatio||1;cv.width=LW*d;cv.height=LH*d;ctx.setTransform(d,0,0,d,0,0);
- const u=Math.min(120,LW/5.4,(LH-100)/3.4),fy=LH-Math.max(62,LH*0.16);
- const old=G;G={u,fy,ax:LW/2+0.95*u};
- // Goals scale with the screen, so a turn of the phone keeps the pose.
- if(old&&F.hdG){const m=p=>[(p[0]-old.ax)/old.u*u+G.ax,(p[1]-old.fy)/old.u*u+G.fy];F.hdG=m(F.hdG);F.haG=m(F.haG);if(F.hdTo){F.hdTo=m(F.hdTo);F.haTo=m(F.haTo)}}
-}
-// Fixed points: knees and shins on the mat, tops of the feet flat behind.
-function legs(){const u=G.u,A=[G.ax,G.fy-0.09*u],K=[G.ax-u,G.fy-0.11*u],toe=[G.ax+0.5*u,G.fy-0.05*u];
- const p0=-90*D,p1=ang(K,[G.ax+0.02*u,G.fy-0.36*u]);return{A,K,toe,p0,p1}}
-const hipAt=(L,f)=>add(L.K,dir(L.p0+f*(L.p1-L.p0)),G.u);
-
-function solve(init){const u=G.u,L=legs(),H=hipAt(L,F.f);
- // The torso cannot sink through the thighs: keep it above the line from hip to knee.
- const thigh=norm(ang(H,L.K)),thMin=Math.max(-208*D,thigh+16*D);
- let th=init?F.th:norm(ang(H,F.hdG));if(!init){th=clamp(th,thMin,-72*D);F.th=th}
- let S=add(H,dir(F.th),1.15*u);
- for(let i=0;i<40&&S[1]>G.fy-0.24*u;i++){F.th+=1*D;S=add(H,dir(F.th),1.15*u)}
- // The head aims for its ring, from straight on to a tucked chin, and rests on the mat at most.
- const nb=add(S,dir(F.th),0.06*u);let ps=init?F.th-10*D:norm(ang(nb,F.hdG));ps=clamp(ps,F.th-65*D,F.th+30*D);
- let hd=add(nb,dir(ps),0.4*u);for(let i=0;i<60&&hd[1]>G.fy-0.2*u;i++){ps+=1*D;hd=add(nb,dir(ps),0.4*u)}
- // Arms: two bones from the shoulder toward the hand's goal; the elbow bends up and back.
- const U=0.62*u,Fa=0.58*u,sh=add(S,dir(F.th),-0.05*u);let hg=F.haG||add(H,[0,0],1);
- let dv=[hg[0]-sh[0],hg[1]-sh[1]],dd=Math.hypot(dv[0],dv[1])||1;const reach=(U+Fa)*0.985;
- if(dd>reach&&hg[1]>=G.fy-0.07*u&&Math.abs(hg[1]-sh[1])<reach){hg=[sh[0]+Math.sign(dv[0])*Math.sqrt(reach*reach-(hg[1]-sh[1])**2),hg[1]];dv=[hg[0]-sh[0],hg[1]-sh[1]];dd=reach*0.9999}
- else if(dd>reach){hg=add(sh,dv,reach/dd);dv=[hg[0]-sh[0],hg[1]-sh[1]];dd=reach}
- const a=Math.acos(clamp((U*U+dd*dd-Fa*Fa)/(2*U*dd),-1,1)),base=Math.atan2(dv[1],dv[0]);
- const e1=add(sh,dir(base+a),U),e2=add(sh,dir(base-a),U),pick=e=>(e[0]-sh[0])-(e[1]-sh[1]);
- const E=pick(e1)>=pick(e2)?e1:e2;
- return{A:L.A,K:L.K,toe:L.toe,H,S,sh,nb,hd,ps,E,ha:hg}}
-
-// The finished shape: hips on the heels (as far as the hips allow today), forehead on the mat, arms long.
-function target(){const u=G.u,keep={f:F.f,th:F.th,hdG:F.hdG,haG:F.haG};
- F.f=0.97;F.hdG=[G.ax-2.3*u,G.fy+0.5*u];F.haG=null;let p=solve(false);const dy=G.fy-0.06*u-p.sh[1],rc=1.2*u*0.97;
- F.haG=[p.sh[0]-Math.sqrt(Math.max(0,rc*rc-dy*dy)),G.fy-0.06*u];p=solve(false);
- F.T={f:0.97,th:F.th,hd:p.hd,ha:p.ha,pose:p};
- Object.assign(F,keep)}
-
-function step(dt){
- const u=G.u;F.t+=dt;
- // Breathing follows the pattern chosen in the app (Calm by default). Each full breath is counted.
- const ph=F.ph;F.pt+=dt;let gd=0;while(F.pt>=ph[F.bp]&&gd++<8){F.pt-=ph[F.bp];const prev=F.bp;F.bp=(F.bp+1)%4;
-  if(prev>=2&&F.bp===0){F.outs++;F.breaths++;F.maxF=Math.min(1,F.maxF+0.03)}}
- const x=ph[F.bp]?F.pt/ph[F.bp]:1;F.lv=F.bp===0?0.5-0.5*Math.cos(Math.PI*x):F.bp===1?1:F.bp===2?0.5+0.5*Math.cos(Math.PI*x):0;F.phase=F.bp===2?1:0;
- const gl=$('flglow');if(gl)gl.style.setProperty('--lv',F.lv.toFixed(3));if(window.beamTone)beamTone(F.lv,F.bp,F.stage==='pose'?0.5:1);
- // Goals glide between the seated shape and the pose, so nothing jumps.
- if(F.hdTo){const k=Math.min(1,dt*2.2);F.hdG=[F.hdG[0]+(F.hdTo[0]-F.hdG[0])*k,F.hdG[1]+(F.hdTo[1]-F.hdG[1])*k];F.haG=[F.haG[0]+(F.haTo[0]-F.haG[0])*k,F.haG[1]+(F.haTo[1]-F.haG[1])*k];
-  if(Math.hypot(F.hdTo[0]-F.hdG[0],F.hdTo[1]-F.hdG[1])<1&&Math.hypot(F.haTo[0]-F.haG[0],F.haTo[1]-F.haG[1])<1&&F.stage==='pose')F.hdTo=F.haTo=null}
- if(F.stage!=='pose'){const fG=F.fG;F.f+=(fG-F.f)*Math.min(1,dt*1.5);if(F.haG[1]>G.fy-0.2*u&&!F.haTo)F.haG[1]=G.fy-0.06*u;F.p=solve(false);F.lastH=F.p.H;
-  const left=Math.ceil((ph[F.bp]||0)-F.pt);$('flph').textContent=PHW[F.bp]+(ph[F.bp]?' · '+left:'');$('flsy').textContent=F.bp<2?'Breathe in with the light':'Let it all go';
-  $('flw').textContent=Math.min(3,F.breaths+1)+' of 3 breaths';
-  const want=F.t<6?(F.stage==='breathe'?'sit':'back'):(F.stage==='breathe'?'sit2':'back2');if(want!==F.say){F.say=want}const sy=$('flsay');if(sy.textContent!==LINES[F.say])sy.textContent=LINES[F.say];
-  if(F.breaths>=3&&!F.nextAt)F.nextAt=F.t+0.4;if(F.nextAt&&F.t>=F.nextAt){F.nextAt=0;if(F.stage==='breathe')toPose();else close(F.ok)}
-  return}
- // Hips ease toward where they were placed, never past today's edge. On the breath out they settle.
- if(F.demoOn&&F.stage==='pose'){F.demoT+=dt;
-  if(!F.dA&&F.demoT>2.4){F.dA=1;F.fG=F.T.f;F.hdTo=F.T.hd.slice();F.haTo=F.T.ha.slice()}
-  if(!F.dB&&F.demoT>8.5){F.dB=1;F.fG=0.32;F.hdTo=F.startHd.slice();F.haTo=F.startHa.slice()}
-  if(F.demoT>11.5)endDemo()}
- const goal=F.demoOn?F.fG:Math.min(F.fG,F.maxF);F.f+=(goal-F.f)*Math.min(1,dt*(F.drag?12:F.phase===1?2.2:3));
- // Planted hands stay on the mat.
- if(F.haG&&!F.drag&&F.haG[1]>G.fy-0.2*u)F.haG[1]=G.fy-0.06*u;
- // A hand resting on the body (not on the mat) travels with the hips.
- if(F.haG&&F.lastH&&!(F.drag&&F.drag.k==='hand')&&F.haG[1]<G.fy-0.2*u){const H=hipAt(legs(),F.f);F.haG=[F.haG[0]+H[0]-F.lastH[0],F.haG[1]+H[1]-F.lastH[1]]}
- const p=F.p=solve(false),T=F.T;F.lastH=p.H;
- // How close: hips, torso angle, head and hands. Shown as words, and as a warming outline.
- const dF=(T.f-F.f)/0.55,dT=(F.th-T.th)/(38*D),dH=dist(p.hd,T.hd)/(1.1*u),dA=dist(p.ha,T.ha)/(1.4*u);
- F.s=Math.exp(-1.2*(dF*dF+dT*dT+dH*dH+0.6*dA*dA));
- const s=F.s;F.warm+=(clamp((s-0.45)/(0.82-0.45),0,1)-F.warm)*0.08;
- $('flw').textContent=F.demoOn?'Watching':s>=0.82?'In the pose':s>=0.45?'Getting close':'Finding it';
- if(s>=0.82&&!F.demoOn)F.good+=dt;else F.good=Math.max(0,F.good-dt*0.5);
- if(!F.done&&F.good>8){F.done=true;F.ok=true;$('flup').hidden=false;if(sess)$('flup').textContent='Rest'}
- // What the guide says: the mistake first, then the cue, then whatever is furthest off.
- let say=F.say;if(F.demoOn){F.say=F.demoT<8.5?'watch':'turn';F.sayT=F.t}else if(F.done)say='rest';else if(F.t<5)say='pre';else if(F.t<11)say='cue';
- else if(s>=0.82)say='near';else if(F.fG>F.maxF+0.04&&F.drag&&F.drag.k==='hip')say='edge';
- else{const w=[[Math.abs(dF)*1.3,'hip'],[Math.hypot(dT,dH),'head'],[dA*0.8,'hand']].sort((a,b)=>b[0]-a[0]);say=w[0][1]}
- if(say!==F.say&&F.t-F.sayT>2.5){F.say=say;F.sayT=F.t}
- const sy=$('flsay');if(sy.textContent!==LINES[F.say])sy.textContent=LINES[F.say];
- {const left=Math.ceil((ph[F.bp]||0)-F.pt);$('flph').textContent=PHW[F.bp]+(ph[F.bp]?' · '+left:'')}
- $('flsy').textContent=F.done?'Breathe into your back':F.phase?'Let your hips sink back':'Breathe in with the light';
-}
-
-function local(e){return rot?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY]}
-function down(e){if(F.stage!=='pose')return;if(F.demoOn){endDemo();return}const q=local(e),p=F.p,u=G.u,rings=[['hip',p.H],['head',p.hd],['hand',p.ha]];
- let best=null,bd=Math.max(34,0.5*u);rings.forEach(r=>{const d=dist(q,r[1])+(r[0]==='hand'?8:0);if(d<bd){bd=d;best=r}});
- if(!best)return;F.drag={k:best[0],dx:best[1][0]-q[0],dy:best[1][1]-q[1]};cv.setPointerCapture(e.pointerId);e.preventDefault()}
-function move(e){if(!F.drag)return;const q=local(e),u=G.u,pt=[q[0]+F.drag.dx,q[1]+F.drag.dy],k=F.drag.k;
- if(k==='hip'){const L=legs(),a=ang(L.K,pt);F.fG=clamp((a-L.p0)/(L.p1-L.p0),0,1.05)}
- else if(k==='head'){F.hdG=[pt[0],Math.min(pt[1],G.fy+0.6*u)]}
- else{F.haG=[pt[0],Math.min(pt[1],G.fy-0.06*u)];if(F.haG[1]>G.fy-0.2*u)F.haG[1]=G.fy-0.06*u}}
-function up(){if(F.drag&&F.drag.k==='hip')F.fG=Math.min(F.fG,1);F.drag=null}
-
-// Drawing
-const EDGE=BT.edge;
-function limb(pt,A,B,r0,rm,r1){const u=G.u,dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,N=10,l=[],r=[];
- for(let i=0;i<=N;i++){const t=i/N,rad=((1-t)*(1-t)*r0+2*t*(1-t)*rm+t*t*r1)*u,x=A[0]+dx*t,y=A[1]+dy*t;l.push([x+nx*rad,y+ny*rad]);r.push([x-nx*rad,y-ny*rad])}
- pt.moveTo(r[0][0],r[0][1]);r.forEach(p=>pt.lineTo(p[0],p[1]));l.reverse().forEach(p=>pt.lineTo(p[0],p[1]));pt.closePath();
- pt.moveTo(A[0]+r0*u,A[1]);pt.arc(A[0],A[1],r0*u,0,7);pt.moveTo(B[0]+r1*u,B[1]);pt.arc(B[0],B[1],r1*u,0,7)}
-// The spine is a soft curve, not a stick: it rounds as the body folds, and swells a little on the breath in.
-function spine(p){const u=G.u,d=dir(F.th),n=[-d[1],d[0]],fold=clamp((-F.th-90*D)/(100*D),0,1),bow=(0.05+0.16*fold+0.035*F.lv)*u;
- const m=[(p.H[0]+p.S[0])/2+n[0]*bow,(p.H[1]+p.S[1])/2+n[1]*bow];return{c:m,n}}
-function torso(pt,p){const u=G.u,{c}=spine(p),N=16,l=[],r=[],R=[[0,0.23],[0.4,0.17],[0.75,0.2],[1,0.16]];
- const rad=t=>{for(let i=1;i<R.length;i++)if(t<=R[i][0]){const k=(t-R[i-1][0])/(R[i][0]-R[i-1][0]);return R[i-1][1]+(R[i][1]-R[i-1][1])*k}return 0.16};
- const B=t=>[(1-t)*(1-t)*p.H[0]+2*t*(1-t)*c[0]+t*t*p.S[0],(1-t)*(1-t)*p.H[1]+2*t*(1-t)*c[1]+t*t*p.S[1]];
- for(let i=0;i<=N;i++){const t=i/N,a=B(Math.max(0,t-0.01)),b=B(Math.min(1,t+0.01)),dx=b[0]-a[0],dy=b[1]-a[1],dd=Math.hypot(dx,dy)||1,x=B(t),rr=rad(t)*u*(t>0.5?1+0.04*F.lv:1);
-  l.push([x[0]-dy/dd*rr,x[1]+dx/dd*rr]);r.push([x[0]+dy/dd*rr,x[1]-dx/dd*rr])}
- pt.moveTo(r[0][0],r[0][1]);r.forEach(q=>pt.lineTo(q[0],q[1]));l.reverse().forEach(q=>pt.lineTo(q[0],q[1]));pt.closePath();
- pt.moveTo(p.H[0]+0.25*u,p.H[1]);pt.ellipse(p.H[0],p.H[1],0.25*u,0.22*u,F.th,0,7);
- pt.moveTo(p.S[0]+0.16*u,p.S[1]);pt.arc(p.S[0],p.S[1],0.16*u,0,7)}
-function figure(p,lv){const u=G.u,fL=new Path2D(),fS=new Path2D(),nL=new Path2D(),tor=new Path2D(),nS=new Path2D(),o=[0.07*u,-0.05*u],off=q=>[q[0]+o[0],q[1]+o[1]];
- // The far arm and leg sit just behind the near ones; leggings, a fitted top, bare arms and feet.
- limb(fL,off(p.H),off(p.K),0.15,0.14,0.09);limb(fL,off(p.K),off(p.A),0.09,0.11,0.055);limb(fS,off(p.A),off(p.toe),0.055,0.05,0.035);
- limb(fS,off(p.sh),off(p.E),0.1,0.1,0.062);limb(fS,off(p.E),off(p.ha),0.062,0.07,0.045);fS.moveTo(p.ha[0]+o[0]+0.075*u,p.ha[1]+o[1]);fS.arc(p.ha[0]+o[0],p.ha[1]+o[1],0.075*u,0,7);
- limb(nL,p.H,p.K,0.16,0.145,0.09);limb(nL,p.K,p.A,0.09,0.11,0.055);limb(nS,p.A,p.toe,0.055,0.05,0.035);
- torso(tor,p);const hdP=new Path2D();limb(hdP,p.nb,add(p.nb,dir(p.ps),0.2*u),0.075,0.07,0.08);
- const hd=p.hd;hdP.moveTo(hd[0]+0.26*u,hd[1]);hdP.ellipse(hd[0],hd[1],0.25*u,0.215*u,p.ps,0,7);
- const nose=add(add(hd,dir(p.ps-90*D),0.2*u),dir(p.ps),0.04*u);hdP.moveTo(nose[0]+0.05*u,nose[1]);hdP.arc(nose[0],nose[1],0.05*u,0,7);
- limb(nS,p.sh,p.E,0.1,0.105,0.062);limb(nS,p.E,p.ha,0.062,0.075,0.045);nS.moveTo(p.ha[0]+0.078*u,p.ha[1]);nS.arc(p.ha[0],p.ha[1],0.078*u,0,7);
- const grad=(a,b)=>{const g=ctx.createLinearGradient(0,G.fy-3*u,0,G.fy);g.addColorStop(0,a);g.addColorStop(1,b);return g};
- window.beamDress(ctx,[fL,fS],[nL,tor,hdP,nS],[BT.legs,BT.bodyF],[BT.legs,BT.top,BT.bodyN,BT.bodyN],grad,BT.edge,lv)}
-function ghost(p,w){const c='rgba('+mixc(BT.ghost,BT.glow,w)+','+(0.32+0.38*w).toFixed(2)+')';
- ctx.save();ctx.setLineDash([6,7]);ctx.strokeStyle=c;ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();
- [[p.toe,p.A,p.K,p.H,p.S,p.nb],[p.sh,p.E,p.ha]].forEach(s=>{ctx.moveTo(s[0][0],s[0][1]);s.slice(1).forEach(q=>ctx.lineTo(q[0],q[1]))});ctx.stroke();
- ctx.setLineDash([]);ctx.beginPath();ctx.ellipse(p.hd[0],p.hd[1],0.25*G.u,0.215*G.u,p.ps,0,7);ctx.stroke();ctx.restore()}
-function draw(now){const u=G.u,p=F.p;if(!p)return;
- const g=ctx.createLinearGradient(0,0,0,LH);g.addColorStop(0,BT.wall[0]);g.addColorStop(0.75,BT.wall[1]);g.addColorStop(1,BT.wall[2]);ctx.fillStyle=g;ctx.fillRect(0,0,LW,LH);
- const lamp=ctx.createRadialGradient(LW*0.86,LH*0.1,0,LW*0.86,LH*0.1,LH*0.9);lamp.addColorStop(0,'rgba('+BT.glow+',.16)');lamp.addColorStop(1,'rgba('+BT.glow+',0)');ctx.fillStyle=lamp;ctx.fillRect(0,0,LW,LH);
- ctx.fillStyle=BT.floor;ctx.fillRect(0,G.fy,LW,LH-G.fy);
- // The mat runs along the floor, under the whole body.
- const m0=G.ax-4.4*u,m1=G.ax+0.9*u;ctx.fillStyle=BT.matD;ctx.beginPath();ctx.ellipse((m0+m1)/2,G.fy+6,(m1-m0)/2,10,0,0,7);ctx.fill();ctx.fillStyle=BT.mat;ctx.fillRect(m0,G.fy-2,m1-m0,8);
- // A soft glow around the body that swells on the breath in.
- const cx=(p.H[0]+p.S[0])/2,cy=(p.H[1]+p.S[1])/2,r=u*(1.9+0.9*F.lv),a=ctx.createRadialGradient(cx,cy,u*0.3,cx,cy,r);
- a.addColorStop(0,'rgba('+BT.glow+','+(0.12+0.2*F.lv)+')');a.addColorStop(1,'rgba('+BT.glow+',0)');ctx.fillStyle=a;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
- const fa=F.demoOn?0:clamp((F.t-0.3)/1.2,0,1);ctx.save();ctx.globalAlpha=fa;if(!F.done&&F.stage==='pose')ghost(F.T.pose,F.warm);ctx.restore();
- figure(p,F.lv);
- ctx.save();ctx.globalAlpha=fa;if(!F.done&&F.stage==='pose')[['hip',p.H,13],['head',p.hd,11],['hand',p.ha,11]].forEach(([k,q,r0])=>{const on=F.drag&&F.drag.k===k,r=(on?17:r0)+Math.sin(now*3+q[0])*1.5;
-  ctx.strokeStyle=on?BT.gold:'rgba('+BT.glow+',.75)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.stroke()});ctx.restore()}
-
-const btn=$('floortest');if(btn)btn.addEventListener('click',()=>open());
 }
 </script>
 </body>
