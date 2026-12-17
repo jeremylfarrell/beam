@@ -157,7 +157,7 @@ input[type=range]{width:180px;accent-color:var(--gold)}
 .pv small{color:var(--soft);font-weight:400;font-size:12px}
 .pv:disabled{opacity:.4;cursor:default}
 .pv[aria-pressed=true]{border-color:var(--gold);background:rgba(var(--glow),.07)}
-@media(max-width:600px){header{padding-top:max(8px,env(safe-area-inset-top))}.card h2{font-size:22px}.card{padding:18px 16px 14px}.mantra{bottom:44px}.chips{margin-left:0;width:100%}.guide{top:6px;padding:10px 12px}.meter{top:30%}.say{font-size:15px}}
+@media(max-width:600px){header{padding-top:max(8px,env(safe-area-inset-top))}.card h2{font-size:22px}.card{padding:18px 16px 14px}.mantra{bottom:44px}.chips{margin-left:0;width:100%}.guide{top:6px;padding:10px 12px}.meter{top:30%}.meter strong{font-size:16px}#held{display:inline-block;max-width:86px;min-height:34px;line-height:17px}.say{font-size:15px}}
 @media(prefers-reduced-motion:reduce){#breath,.guide,.meter,.phase,.pat,.say{transition:none}.card,.card.out{animation-duration:.01s}}
 </style>
 </head>
@@ -217,9 +217,18 @@ const POSES=[
  {id:'warrior',name:'Warrior II',skt:'Virabhadrasana II',mean:'named for the warrior Virabhadra',cue:'Front knee over the ankle, arms long and level, gaze past the front fingers.',
   rings:['fL','fR','hip','haL','haR'],t:{aL:[90,0],aR:[90,0],gL:[51,0],gR:[75,75],lean:0},start:{aL:[58,-18],aR:[66,12],gL:[28,0],gR:[30,22],lean:0},pre:'A common start: a short stance, the front knee too straight, arms sagging.',
   info:['Strengthens the legs; opens the hips and chest.','Common mistake: the front knee drifting inward past the toes.','Easier: a shorter stance and a smaller bend in the front knee.','Care: ease off if your knee or hip complains.']},
+ {id:'salute',name:'Upward Salute',skt:'Urdhva Hastasana',mean:'"urdhva" means upward, "hasta" means hand',cue:'Feet grounded. Sweep both arms up beside your ears, shoulders soft.',
+  rings:['head','haL','haR'],pair:true,need:{haL:0.7,haR:0.7,head:0.86},t:{aL:[165,0],aR:[165,0],gL:[3,0],gR:[3,0],lean:0},start:{aL:[108,-42],aR:[108,-42],gL:[5,0],gR:[5,0],lean:9},pre:'A common start: elbows bent, the body tipping to one side.',
+  info:['Lengthens the whole body and opens the chest for a fuller breath.','Common mistake: shoulders creeping up to the ears, or the lower back arching.','Easier: keep your hands wider apart, or raise them only as high as your shoulders.','Care: keep your arms lower if your shoulders pinch.']},
  {id:'triangle',name:'Triangle',skt:'Trikonasana',mean:'"trikona" means triangle',cue:'Lengthen both sides of the waist. The lower hand can rest on your shin or a block.',
   rings:['fL','fR','haL','haR','head'],t:{aL:[125,0],aR:[55,0],gL:[38,0],gR:[38,0],lean:55},start:{aL:[72,-35],aR:[28,25],gL:[24,0],gR:[22,8],lean:18},pre:'A common start: a narrow stance and a short, bent reach.',
-  info:['Stretches the side body, hamstrings and hips.','Common mistake: collapsing the lower side of the waist to reach the floor.','Easier: lower hand high on the shin or on a block.','Care: keep the neck neutral; look down if looking up strains it.']}
+  info:['Stretches the side body, hamstrings and hips.','Common mistake: collapsing the lower side of the waist to reach the floor.','Easier: lower hand high on the shin or on a block.','Care: keep the neck neutral; look down if looking up strains it.']},
+ {id:'goddess',name:'Goddess',skt:'Utkata Konasana',mean:'"utkata" means powerful, "kona" means angle',cue:'Step wide and bend both knees out over your toes. Arms up like a cactus, chest tall.',
+  rings:['fL','fR','haL','haR'],pair:true,bend:true,need:{fL:0.8,fR:0.8,haL:0.6,haR:0.6},t:{aL:[90,-90],aR:[90,-90],gL:[55,55],gR:[55,55],lean:0},easy:{aL:[90,-90],aR:[90,-90],gL:[44,44],gR:[44,44],lean:0},start:{aL:[48,-20],aR:[48,-20],gL:[-3,-13],gR:[-3,-13],lean:0},pre:'A common start: a narrow stance, the knees falling inward.',
+  info:['Strengthens the thighs and hips; opens the chest.','Common mistake: the knees falling inward instead of following the toes.','Easier: bend the knees only a little, or rest your hands on your hips.','Care: come up higher if your knees or hips complain.']},
+ {id:'sidebend',name:'Side Bend',skt:'Parsva Urdhva Hastasana',mean:'"parsva" means side',cue:'Arms up, then lean gently to one side. Keep both feet heavy and your chest open.',
+  rings:['head','haL','haR'],pair:true,need:{haL:0.6,haR:0.6,head:0.82},t:{aL:[165,0],aR:[165,0],gL:[4,0],gR:[4,0],lean:-20},start:{aL:[112,-38],aR:[112,-38],gL:[4,0],gR:[4,0],lean:3},pre:'A common start: arms bent, not yet leaning.',
+  info:['Stretches the side of the body, from the hip to the fingertips.','Common mistake: tipping forward, or lifting the opposite foot.','Easier: keep one hand on your hip or thigh and reach up with the other.','Care: keep the lean small if your back is sore.']}
 ];
 const PATS=[{name:'Calm',ph:[4,0,6,0],how:'In for 4, out for 6.',why:'A longer breath out helps the body settle. A good place to start.'},
  {name:'Box',ph:[4,4,4,4],how:'In 4, hold 4, out 4, hold 4.',why:'Even and steady. Good when you feel tired or scattered.'},
@@ -301,15 +310,15 @@ const GUIDES=[
  {name:'Asha',about:'Warm and unhurried. Has taught for thirty years and still wobbles in Tree.',skin:'#8d5a3b',hair:'#d6d0c8',hs:'bun',top:'#c98fa6',build:15,
   hello:(n,first,week)=>first?'I\'m Asha. It\'s good to meet you. We\'ll go gently.':week?'Seven days together. Thank you for showing up.':'Day '+n+' together. I\'m glad you came back.',
   seat:'Settle in. Nothing to fix yet. Just breathe.',closer:'Getting closer. Breathe out and let it soften.',done:'Stay as long as you like. When you are ready, come to sit.',bye:'Rest well. I\'ll be here tomorrow.',
-  pose:{mountain:'Every pose begins here. It looks like standing, but it is standing on purpose.',tree:'Trees sway and still stand. Let yourself wobble.',warrior:'This warrior is steady, not fierce. Strong legs, soft face.',triangle:'Make a long shape, not a low one. Length matters more than reach.'}},
+  pose:{mountain:'Every pose begins here. It looks like standing, but it is standing on purpose.',tree:'Trees sway and still stand. Let yourself wobble.',warrior:'This warrior is steady, not fierce. Strong legs, soft face.',triangle:'Make a long shape, not a low one. Length matters more than reach.',salute:'Reach up as if the morning were just above you.',goddess:'Strong does not have to mean hard. Soften your jaw.',sidebend:'Breathe into the side that is opening. It will let go in its own time.'}},
  {name:'Theo',about:'Plain-spoken. Came to yoga for a sore back and stayed for the quiet.',skin:'#e7c3a0',hair:'#3b2b22',hs:'short',top:'#7fa391',build:10,
   hello:(n,first,week)=>first?'I\'m Theo. Short practice, no pressure. Let\'s see how it goes.':week?'Seven days. You kept coming back. That\'s the whole trick.':'Day '+n+'. Good to see you.',
   seat:'Sit however works. A chair is fine. Just breathe.',closer:'Closer. Breathe out, ease in.',done:'Hold it a moment. Then come and sit.',bye:'That\'s it for today. See you tomorrow.',
-  pose:{mountain:'Looks easy. Most of us stand pretty crooked, though.',tree:'Wobbling is part of it. Use a wall if you like.',warrior:'This one works the legs. You\'ll feel it, and that\'s normal.',triangle:'Don\'t chase the floor. A hand on your shin is fine.'}},
+  pose:{mountain:'Looks easy. Most of us stand pretty crooked, though.',tree:'Wobbling is part of it. Use a wall if you like.',warrior:'This one works the legs. You\'ll feel it, and that\'s normal.',triangle:'Don\'t chase the floor. A hand on your shin is fine.',salute:'Arms up. Shoulders down. That\'s the whole job.',goddess:'Your legs will shake. That\'s allowed.',sidebend:'Small lean, long reach. Further isn\'t better.'}},
  {name:'Mina',about:'Playful and curious. Has a picture in mind for every pose.',skin:'#c99a6e',hair:'#1f1a1a',hs:'curls',top:'#8aa0d6',build:12,
   hello:(n,first,week)=>first?'Hi, I\'m Mina! Let\'s make some shapes together.':week?'Seven days together! Let\'s make it a nice one.':'Day '+n+'! Ready to play?',
   seat:'Imagine your breath is a slow tide, coming in and going out.',closer:'Nearly there. Melt into it on the out-breath.',done:'Enjoy the shape. Then float down to your seat.',bye:'Lovely work. See you tomorrow!',
-  pose:{mountain:'Picture roots under your feet and a string lifting your head.',tree:'Grow some branches. A little sway in the wind is allowed.',warrior:'Arms like a long bridge, front knee like a strong pillar.',triangle:'Imagine you\'re flat between two panes of glass.'}}];
+  pose:{mountain:'Picture roots under your feet and a string lifting your head.',tree:'Grow some branches. A little sway in the wind is allowed.',warrior:'Arms like a long bridge, front knee like a strong pillar.',triangle:'Imagine you\'re flat between two panes of glass.',salute:'Stretch up like a cat who has just woken from a nap.',goddess:'Be a cactus with very good posture.',sidebend:'Bend like tall grass in a breeze.'}}];
 const gd=()=>GUIDES[S.guide??0];
 function av(g,s){const w=g.build,id='c'+Math.random().toString(36).slice(2,8),h=g.hair;
  const hair=g.hs==='bun'?'<circle cx="20" cy="8.5" r="4" fill="'+h+'"/><path d="M12.2 17 A7.8 7.8 0 0 1 27.8 17 Q20 12 12.2 17Z" fill="'+h+'"/>':
@@ -373,8 +382,9 @@ const na=a=>{while(a<-90)a+=360;while(a>=270)a-=360;return a};
 const nb=b=>{while(b<=-180)b+=360;while(b>180)b-=360;return b};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function limbFK(A,R,m,ab,L1,L2){const t1=(90-ab[0])*D,t2=t1+ab[1]*D;let a=[Math.cos(t1),Math.sin(t1)],b=[Math.cos(t2),Math.sin(t2)];if(m){a[0]=-a[0];b[0]=-b[0]}a=rot(a[0],a[1],R);b=rot(b[0],b[1],R);const j=[A[0]+a[0]*L1,A[1]+a[1]*L1];return[j,[j[0]+b[0]*L2,j[1]+b[1]*L2]]}
-function limbIK(A,R,m,T,L1,L2){let v=rot(T[0]-A[0],T[1]-A[1],-R);if(m)v[0]=-v[0];let d=clamp(Math.hypot(v[0],v[1]),Math.abs(L1-L2)+1e-3,L1+L2-1e-3);const f=Math.atan2(v[1],v[0]),al=Math.acos(clamp((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1));
- const c1=f+al,c2=f-al,t1=Math.cos(c1)>Math.cos(c2)?c1:c2,e=[d*Math.cos(f),d*Math.sin(f)],j=[L1*Math.cos(t1),L1*Math.sin(t1)],t2=Math.atan2(e[1]-j[1],e[0]-j[0]);return[na(90-t1/D),nb((t2-t1)/D)]}
+// sg picks which way the joint bends (the sign of its angle); left out, the joint bends outward.
+function limbIK(A,R,m,T,L1,L2,sg){let v=rot(T[0]-A[0],T[1]-A[1],-R);if(m)v[0]=-v[0];let d=clamp(Math.hypot(v[0],v[1]),Math.abs(L1-L2)+1e-3,L1+L2-1e-3);const f=Math.atan2(v[1],v[0]),al=Math.acos(clamp((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1));
+ const c1=f+al,c2=f-al,t1=(sg?sg<0:Math.cos(c1)>Math.cos(c2))?c1:c2,e=[d*Math.cos(f),d*Math.sin(f)],j=[L1*Math.cos(t1),L1*Math.sin(t1)],t2=Math.atan2(e[1]-j[1],e[0]-j[0]);return[na(90-t1/D),nb((t2-t1)/D)]}
 function fk(st,py){const P=[G.cx+(S.ox||0)+(st.hx||0)*G.u,py],L=st.lean*D,up=[Math.sin(L),-Math.cos(L)],rt=[Math.cos(L),Math.sin(L)],TL=G.T*(st.tor||1),C=[P[0]+up[0]*TL,P[1]+up[1]*TL];
  const sR=[C[0]+rt[0]*G.sw,C[1]+rt[1]*G.sw],sL=[C[0]-rt[0]*G.sw,C[1]-rt[1]*G.sw],hR=[P[0]+G.hw,P[1]],hL=[P[0]-G.hw,P[1]];
  const head=[C[0]+up[0]*(G.nk+G.hr),C[1]+up[1]*(G.nk+G.hr)];const[eR,haR]=limbFK(sR,L,0,st.aR,G.U,G.F),[eL,haL]=limbFK(sL,L,1,st.aL,G.U,G.F),[kR,fR]=limbFK(hR,0,0,st.gR,G.L1,G.L2),[kL,fL]=limbFK(hL,0,1,st.gL,G.L1,G.L2);
@@ -403,10 +413,20 @@ function solve(key,T){const b=fk(disp(),S.shift),lm=lim(eff()),e=ENDS[key];
   const c=[soft(ra,r[0],r[1]),soft(rb,-bm,bm)];S.goal[e[0]]=[c[0]-off,c[1]];
   return Math.abs(c[0]-ra)>4?(kn?'hip':'arm'):Math.abs(c[1]-rb)>4?(kn?'knee':'arm'):null}
  const arm=e[2]==='arm',A=arm?(e[1]?b.sL:b.sR):(e[1]?b.hL:b.hR),R=arm?b.L:0,L1=arm?G.U:G.L1,L2=arm?G.F:G.L2;
- const raw=limbIK(A,R,e[1],T,L1,L2),r=arm?lm.arm:lm.leg,bm=arm?lm.armB:lm.legB,c=[soft(raw[0],r[0],r[1]),soft(raw[1],-bm,bm)];
+ const tb=paired()?aim(POSES[S.pose])[e[0]][1]:0,raw=limbIK(A,R,e[1],T,L1,L2,Math.abs(tb)>30?Math.sign(tb):0),r=arm?lm.arm:lm.leg,bm=arm?lm.armB:lm.legB,c=[soft(raw[0],r[0],r[1]),soft(raw[1],-bm,bm)];
  const ur=limbFK(A,R,e[1],raw,L1,L2)[1],cl=limbFK(A,R,e[1],c,L1,L2)[1];S.goal[e[0]]=arm?[c[0]-S.sec.arm,c[1]]:c;
  const gap=Math.hypot(cl[0]-T[0],cl[1]-T[1])-Math.hypot(ur[0]-T[0],ur[1]-T[1]);
  if(gap<0.12*G.u)return null;return arm?'arm':(c[0]!==raw[0]?'hip':'knee')}
+// An arm or leg already shaped right, and only off its outline because the body leans, is not asked for again.
+// In Goddess the knees must really bend (bend), even when the feet already stand on their marks.
+const shaped=(k,a=10,b=14)=>{const l=ENDS[k]&&ENDS[k][0];if(!paired()||!TWIN[l])return false;const g=S.goal[l],t=aim(POSES[S.pose])[l],d=(g[1]-t[1])*D;return Math.abs(g[0]-t[0])<a&&Math.abs(Math.atan2(Math.sin(d),Math.cos(d))/D)<b};
+const straight=k=>paired()&&POSES[S.pose].bend&&(k==='fL'||k==='fR')&&!shaped(k);
+// In a pose with two matching sides, the other arm or leg follows the one you move,
+// and letting go close to the outline settles the part into place.
+const paired=()=>S.mode==='pose'&&POSES[S.pose].pair,TWIN={aL:'aR',aR:'aL',gL:'gR',gR:'gL'};
+function move(k,T){const e=solve(k,T),l=ENDS[k]&&ENDS[k][0];if(paired()&&TWIN[l])S.goal[TWIN[l]]=S.goal[l].slice();return e}
+function settle(k){if(!paired())return;const i=PER.indexOf(k),l=ENDS[k]&&ENDS[k][0],t=aim(POSES[S.pose]);if(i<0||score().per[i]<0.7&&!shaped(k,25,35))return;
+ if(l==='lean')S.goal.lean=t.lean;else{S.goal[l]=t[l].slice();S.goal[TWIN[l]]=t[TWIN[l]].slice()}S.riseT=S.t}
 // The shape to aim for: Tree's foot goes to the calf until the body is open enough to lift it above the knee.
 // Settled on arriving, so the outline never changes partway through.
 const aim=p=>S.easy&&p.easy||p.t;
@@ -414,7 +434,7 @@ const aim=p=>S.easy&&p.easy||p.t;
 // Tree is also never finished while the foot presses on the standing knee. Until then the score is held down.
 const onKnee=b=>POSES[S.pose].id==='tree'&&live()&&!S.demo&&Math.abs(b.fR[1]-b.kL[1])<0.28*G.u&&Math.abs(b.fR[0]-b.kL[0])<0.6*G.u;
 function score(){const p=POSES[S.pose],t=aim(p),a=fk(disp(),S.shift),g=fk(t,restShift(t)),ks=['haL','haR','fL','fR','head'];
- const per=ks.map(k=>Math.max(0,1-Math.hypot(a[k][0]-g[k][0],a[k][1]-g[k][1])/(1.3*G.u)));const s=per.reduce((x,y)=>x+y,0)/ks.length,knee=onKnee(a),off=knee||live()&&!S.demo&&ks.some((k,i)=>per[i]<((p.need||0)[k]||0));return{s:off?Math.min(s,0.49):s,per,g,knee,off}}
+ const per=ks.map(k=>Math.max(0,1-Math.hypot(a[k][0]-g[k][0],a[k][1]-g[k][1])/(1.3*G.u)));const s=per.reduce((x,y)=>x+y,0)/ks.length,knee=onKnee(a),off=knee||live()&&!S.demo&&ks.some((k,i)=>per[i]<((p.need||0)[k]||0)||straight(k));return{s:off?Math.min(s,0.49):s,per,g,knee,off}}
 function cap(a,b,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
 function body(b,ghost,lv){const u=G.u;ctx.lineCap='round';ctx.lineJoin='round';
  if(ghost){ctx.setLineDash([6,7]);const w=lv||0,c='rgba('+mixc(BT.ghost,BT.glow,w)+','+(0.32+0.38*w).toFixed(2)+')';[[b.hL,b.kL],[b.kL,b.fL],[b.hR,b.kR],[b.kR,b.fR],[b.P,b.C],[b.sL,b.eL],[b.eL,b.haL],[b.sR,b.eR],[b.eR,b.haR],[b.hL,b.hR],[b.sL,b.sR]].forEach(s=>cap(s[0],s[1],2,c));ctx.setLineDash([]);ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.head[0],b.head[1],G.hr,0,7);ctx.stroke();return}
@@ -498,7 +518,7 @@ function aura(b,lv){const cx=(b.head[0]+b.P[0])/2,cy=(b.head[1]+b.P[1]+G.u)/2,r=
 // The next thing to move: the ring furthest from its outline, kept until it gets there. One just let go of waits its turn.
 const PER=['haL','haR','fL','fR','head'],PART={haL:'hand',haR:'hand',fL:'foot',fR:'foot',head:'head'};
 function nextRing(sc){if(S.mode!=='pose'||S.demo||S.done||S.sitting||sc.s>=0.78+0.12*S.flex)return S.nextK=null;
- const far=PER.map((k,i)=>[sc.per[i],k]).filter(x=>x[0]<Math.max(0.82,(POSES[S.pose].need||0)[x[1]]||0)&&rings().includes(x[1])).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ const far=PER.map((k,i)=>[sc.per[i],k]).filter(x=>(straight(x[1])||x[0]<Math.max(0.82,(POSES[S.pose].need||0)[x[1]]||0))&&rings().includes(x[1])&&!shaped(x[1])).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
  if(S.drag)return S.nextK=far.includes(S.drag.key)?S.drag.key:null;
  if(sc.knee)return S.nextK='fR';
  if(S.nextK&&S.nextK!==S.lastK&&far.includes(S.nextK))return S.nextK;
@@ -597,7 +617,7 @@ function words(sc){const p=POSES[S.pose];
  if(S.sitting)return 'Lower down slowly. Cross your legs, palms together at your heart.';
  if(S.done)return S.doneMsg;if(S.edge&&S.t-S.lastEdge<2.5)return EDGE[S.edge];if(S.t-(S.lifting??-99)<2)return 'Lift through the crown of your head. The legs straighten beneath you.';
  if(S.t-(S.stoodAt??-99)<3&&S.seen[p.id])return 'Back to standing tall. Feet grounded, crown lifting.';
- const req=0.78+0.12*S.flex;if((S.intro||0)<4)return p.cue;if(sc.knee)return 'First, the foot. Move it off the knee, along the gold line.';if(S.nextK&&sc.s<req)return 'Next: the '+PART[S.nextK]+'. Drag its ring along the gold line.';
+ const req=0.78+0.12*S.flex;if((S.intro||0)<4)return p.cue;if(sc.knee)return 'First, the foot. Move it off the knee, along the gold line.';if(S.nextK&&sc.s<req)return 'Next: the '+PART[S.nextK]+'. Drag its ring along the gold line.'+(p.pair&&S.nextK!=='head'?' The other side follows.':'');
  if(S.focus<0.45&&S.sync<0.5)return 'Move on the breath out. On the breath in, pause and grow tall.';
  if(sc.s<req)return gd().closer;return 'You are in it. Stay for three easy breaths.'}
 function ui(sc){const p=POSES[S.pose],br=S.mode==='breathe';$('pname').textContent=br?'Easy seat':p.name;$('pskt').textContent=br?'Sukhasana':p.skt;$('revisit').hidden=br;
@@ -617,7 +637,7 @@ function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;S.t+=dt;S.mt
  if(S.mode==='gone'){}else if(S.mode==='leave'){if(outro(S.mt,dt))go('gone')}else if(S.mode==='enter'){if(S.inNeed){S.inNeed=false;enterStart();S.mt=0}if(intro(S.mt,dt))ease(dt);if(S.mt>=IN.end){enterEnd();go('welcome')}}else{ease(dt);if(S.doorA>0.35)S.doorA=Math.max(0.35,S.doorA-dt*0.5)}mind(dt);
  if(S.demo)demoStep(dt);
  if(!S.drag){const tgt=restShift(disp());S.shift=S.shift===null?tgt:S.shift+(tgt-S.shift)*Math.min(1,dt*(S.t-(S.riseT??-99)<3?1.7:6))}
- if(S.drag&&S.ptr){const e=solve(S.drag.key,S.ptr);S.edge=e;if(e)S.lastEdge=S.t}
+ if(S.drag&&S.ptr){const e=move(S.drag.key,S.ptr);S.edge=e;if(e)S.lastEdge=S.t}
  const sc=score();cycleBest=Math.max(cycleBest,sc.s);if(live())S.intro=(S.intro||0)+dt;if(S.intro>11)S.seen[POSES[S.pose].id]=true;draw(now/1000,sc);ui(sc)}
  requestAnimationFrame(frame)}
 const pos=ev=>{const r=cv.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]};
@@ -626,8 +646,8 @@ cv.addEventListener('pointerdown',ev=>{if(S.mode==='enter'){skipIn();return}if(S
  // Hands, feet and head win over elbows and knees when a touch lands between them.
  rings().forEach(k=>{const q=ringAt(b,k),d=Math.hypot(q[0]-p[0],q[1]-p[1])*(k[0]==='e'||k[0]==='k'||k==='hip'?1.4:1);if(d<bd){bd=d;best=k}});
  if(!best){const now=performance.now();if(now-(S.lastTap||0)<350){standTall();S.lastTap=0}else S.lastTap=now;return}if(!S.tut){S.tut=true;save()}S.drag={key:best};S.ptr=p;cv.setPointerCapture(ev.pointerId);cv.classList.add('drag')});
-cv.addEventListener('pointermove',ev=>{if(!S.drag)return;S.ptr=pos(ev);const e=solve(S.drag.key,S.ptr);S.edge=e;if(e)S.lastEdge=S.t});
-const up=()=>{if(S.drag){hard();S.lastK=S.drag.key}S.drag=null;S.ptr=null;S.edge=null;cv.classList.remove('drag')};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointermove',ev=>{if(!S.drag)return;S.ptr=pos(ev);const e=move(S.drag.key,S.ptr);S.edge=e;if(e)S.lastEdge=S.t});
+const up=()=>{if(S.drag){settle(S.drag.key);hard();S.lastK=S.drag.key}S.drag=null;S.ptr=null;S.edge=null;cv.classList.remove('drag')};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 // The first breath starts when you first hold the circle, not on a clock.
 const bt=$('breath'),hon=v=>{S.hold=v;bt.classList.toggle('on',v);if(v&&S.mode==='breathe'&&S.waiting){S.waiting=false;S.phase=0;S.pt=0;S.inh=true;if(S.mt<SETTLE)S.mt=SETTLE}};
 bt.addEventListener('pointerdown',ev=>{ev.preventDefault();bt.setPointerCapture(ev.pointerId);hon(true)});['pointerup','pointercancel'].forEach(n=>bt.addEventListener(n,()=>hon(false)));bt.addEventListener('contextmenu',ev=>ev.preventDefault());
