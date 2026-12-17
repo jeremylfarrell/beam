@@ -299,15 +299,15 @@ const STEPS=[['breathe','Breathe'],['pose','Pose'],['rest','Rest'],['reflect','R
 const MOODS=[['Calm',null,'Good. Let\'s keep that steadiness.'],['Tired',null,'Go gently today. Even counts, like Box breathing, can wake you a little.'],['Restless',null,'A long, slow breath out helps the body settle.'],['Heavy',0,'Go slowly today. Just showing up counts.'],['Bright',null,'Lovely. Bring that to the mat.']];
 const GUIDES=[
  {name:'Asha',about:'Warm and unhurried. Has taught for thirty years and still wobbles in Tree.',skin:'#8d5a3b',hair:'#d6d0c8',hs:'bun',top:'#c98fa6',build:15,
-  hello:(n,first,last)=>first?'I\'m Asha. I\'ll be with you this week. We\'ll go gently.':last?'Our last day together this week. Thank you for showing up.':'Day '+n+' together. I\'m glad you came back.',
+  hello:(n,first,week)=>first?'I\'m Asha. It\'s good to meet you. We\'ll go gently.':week?'Seven days together. Thank you for showing up.':'Day '+n+' together. I\'m glad you came back.',
   seat:'Settle in. Nothing to fix yet. Just breathe.',closer:'Getting closer. Breathe out and let it soften.',done:'Stay as long as you like. When you are ready, come to sit.',bye:'Rest well. I\'ll be here tomorrow.',
   pose:{mountain:'Every pose begins here. It looks like standing, but it is standing on purpose.',tree:'Trees sway and still stand. Let yourself wobble.',warrior:'This warrior is steady, not fierce. Strong legs, soft face.',triangle:'Make a long shape, not a low one. Length matters more than reach.'}},
  {name:'Theo',about:'Plain-spoken. Came to yoga for a sore back and stayed for the quiet.',skin:'#e7c3a0',hair:'#3b2b22',hs:'short',top:'#7fa391',build:10,
-  hello:(n,first,last)=>first?'I\'m Theo. Short practice, no pressure. Let\'s see how it goes.':last?'Last day of our week. You kept coming back. That\'s the whole trick.':'Day '+n+'. Good to see you.',
+  hello:(n,first,week)=>first?'I\'m Theo. Short practice, no pressure. Let\'s see how it goes.':week?'Seven days. You kept coming back. That\'s the whole trick.':'Day '+n+'. Good to see you.',
   seat:'Sit however works. A chair is fine. Just breathe.',closer:'Closer. Breathe out, ease in.',done:'Hold it a moment. Then come and sit.',bye:'That\'s it for today. See you tomorrow.',
   pose:{mountain:'Looks easy. Most of us stand pretty crooked, though.',tree:'Wobbling is part of it. Use a wall if you like.',warrior:'This one works the legs. You\'ll feel it, and that\'s normal.',triangle:'Don\'t chase the floor. A hand on your shin is fine.'}},
  {name:'Mina',about:'Playful and curious. Has a picture in mind for every pose.',skin:'#c99a6e',hair:'#1f1a1a',hs:'curls',top:'#8aa0d6',build:12,
-  hello:(n,first,last)=>first?'Hi, I\'m Mina! This week we\'ll make some shapes together.':last?'Last day of our week! Let\'s make it a nice one.':'Day '+n+'! Ready to play?',
+  hello:(n,first,week)=>first?'Hi, I\'m Mina! Let\'s make some shapes together.':week?'Seven days together! Let\'s make it a nice one.':'Day '+n+'! Ready to play?',
   seat:'Imagine your breath is a slow tide, coming in and going out.',closer:'Nearly there. Melt into it on the out-breath.',done:'Enjoy the shape. Then float down to your seat.',bye:'Lovely work. See you tomorrow!',
   pose:{mountain:'Picture roots under your feet and a string lifting your head.',tree:'Grow some branches. A little sway in the wind is allowed.',warrior:'Arms like a long bridge, front knee like a strong pillar.',triangle:'Imagine you\'re flat between two panes of glass.'}}];
 const gd=()=>GUIDES[S.guide??0];
@@ -666,7 +666,7 @@ function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flo
  if(!cm)cardOut();steps();$('say').textContent='';const p=POSES[S.flowPose];
  $('gav').innerHTML=av(gd(),30);$('gav').title='Your guide, '+gd().name;
  if(m==='welcome'||m==='pose')S.closing=false;if(m!=='pose')S.demo=null;
- if(m==='welcome'){S.flowPose=(S.days+FIRST)%POSES.length;S.gift='';S.goal=cp(SEAT);if((S.guide==null&&S.days>0)||weekDone())picker();else welcome()}
+ if(m==='welcome'){S.flowPose=(S.days+FIRST)%POSES.length;S.gift='';S.goal=cp(SEAT);welcome()}
  if(m==='breathe'){S.waiting=true;S.t0=S.t;S.breaths=0;S.phase=0;S.pt=0;S.inh=false;S.goal=seatGoal()}
  if(m==='pose'){S.pose=S.flowPose;S.riseT=S.t;arrive();cycleBest=0;S.intro=0;more(false);chips();S.demo=null;demoStart()}
  if(m==='reflect'){S.goal=cp(BOW);card.innerHTML='<h2>One small thank-you</h2><p class="q">'+PROMPTS[S.days%PROMPTS.length]+'</p><div class="row"><input id="gin" maxlength="120" placeholder="A few words is plenty" aria-label="Something you are grateful for"></div>'+
@@ -678,12 +678,11 @@ function go(m){S.mode=m;S.mt=0;S.nextAt=0;S.sitting=false;up();awake();const flo
  if(m==='leave')leaveStart();
  if(m==='gone')card.innerHTML='<h2>Until tomorrow</h2><div class="ghead" style="justify-content:center">'+av(gd(),40)+'<p>'+gd().bye+'</p></div><div class="acts"><button class="primary" data-act="enter">Come back in</button></div>';
  if(m==='free'){standTall();chips()}}
-const weekDone=()=>S.gDays>=7&&S.last!==today();
 // One short card and one button. Everything that can be changed, and everything to read, waits behind a tap.
 const SAFE='Move gently and only as far as feels good. Stop if anything hurts, and check with a doctor first if you have an injury or health condition.';
 function welcome(){const g=gd(),hr=new Date().getHours(),done=S.last===today(),q=POSES[S.flowPose],n=S.gDays+(done?0:1),opt=(a,l,v)=>'<button class="opt" data-act="'+a+'">'+l+'<span>'+v+' ›</span></button>';
  card.innerHTML='<h2>'+(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+'</h2>'+
-  '<div class="today">'+thumb(q.t,64)+'<div><strong>Today: '+q.name+'</strong><span>Breathe, one pose, rest. 5 minutes.</span></div></div>'+
+  '<div class="today">'+thumb(q.t,64)+'<div><strong>Today: '+q.name+'</strong><span>Breathe, one pose, rest.<br>About 3 minutes.</span></div></div>'+
   (S.days===0?'<p>Go gently. Stop if anything hurts.</p>':'<p>'+(done?'Back again today? Always welcome.':g.hello(n,n===1,n===7))+'</p>')+
   '<div class="acts"><button class="primary" data-act="breathe">Begin</button></div>'+
   '<details class="fold"><summary>Change something</summary>'+opt('poses','Pose',q.name)+opt('bstep','Breath and sound',PATS[S.pat].name+(S.sound?', '+SNDS.find(s=>s[0]===S.sound)[1].toLowerCase():''))+opt('mood','How I feel today','')+opt('mstep','Mantra',esc(S.mantra))+opt('guides','Guide',g.name)+opt('colors','Colours',THEMES[S.theme].name)+opt('free','Just move freely','')+'</details>'+
@@ -739,11 +738,12 @@ function poseStep(view){const i=view??S.flowPose,p=POSES[i],other=i!==S.flowPose
   '<div class="acts">'+(other?'<button class="primary" data-act="swap" data-i="'+i+'">Practice this today</button><button class="link" data-act="today">Back to today\'s pose</button>':'<button class="primary" data-act="back">Done</button>')+'</div>'+
   '<div class="plib"><p class="q">Your poses</p><div class="plist" role="group" aria-label="Your poses">'+POSES.map((q,j)=>{const c=S.doneP[q.id]||0,today=j===S.flowPose;
    return '<button class="pv" data-pv="'+j+'" aria-pressed="'+(j===i)+'">'+thumb(q.t,34)+q.name+'<small>'+(today?'Today':c?'Done '+c+'×':'New')+'</small></button>'}).join('')+'</div></div>'}
-function picker(){const wd=S.guide!=null&&weekDone(),cur=S.guide;
- card.innerHTML='<h2>'+(wd?'A new week':'Choose a guide for this week')+'</h2><p>'+(wd?'Your week with '+gd().name+' is complete. Stay together, or meet someone new.':cur==null?'You met '+gd().name+' on your first day. Each guide talks you through in their own way. Pick one for this week; you can switch after a week.':'Each guide talks you through in their own way. You will practice together for a week, then you can stay or switch.')+'</p>'+
-  '<div class="gpick" role="group" aria-label="Guides">'+GUIDES.map((g,i)=>'<button class="gbtn" data-g="'+i+'" aria-pressed="'+(i===cur)+'">'+av(g,48)+'<div><strong>'+(wd&&i===cur?'Stay with '+g.name:g.name)+'</strong><span>'+g.about+'</span></div></button>').join('')+'</div>'+
-  (cur!=null&&!wd?'<div class="acts"><button class="link" data-act="back">Back</button></div>':'')}
-function pickGuide(i){if(i!==S.guide||weekDone())S.gDays=0;S.guide=i;save();$('gav').innerHTML=av(gd(),30);$('gav').title='Your guide, '+gd().name;welcome()}
+// Asha leads unless someone else is chosen, from Change something. Choosing never stands in the way of starting.
+function picker(){const cur=S.guide??0;
+ card.innerHTML='<h2>Your guide</h2><p>Each guide talks you through in their own way. Switch whenever you like.</p>'+
+  '<div class="gpick" role="group" aria-label="Guides">'+GUIDES.map((g,i)=>'<button class="gbtn" data-g="'+i+'" aria-pressed="'+(i===cur)+'">'+av(g,48)+'<div><strong>'+g.name+'</strong><span>'+g.about+'</span></div></button>').join('')+'</div>'+
+  '<div class="acts"><button class="primary" data-act="back">Done</button></div>'}
+function pickGuide(i){if(i!==(S.guide??0))S.gDays=0;S.guide=i;save();$('gav').innerHTML=av(gd(),30);$('gav').title='Your guide, '+gd().name;welcome()}
 const keepGift=()=>{const v=($('gin')?.value||'').trim();if(v){S.grat=[{d:today(),t:v},...S.grat].slice(0,60);S.gift=v}go('close')};
 card.addEventListener('click',ev=>{const mb=ev.target.closest('[data-m]');if(mb){const x=MOODS[+mb.dataset.m];card.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b===mb));
   $('mline').textContent=x[2];clearTimeout(S.mT);S.mT=setTimeout(()=>{if(S.mode==='welcome'&&$('mline'))mantraStep(x[2])},1300);return}

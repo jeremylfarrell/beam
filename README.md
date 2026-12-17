@@ -2,7 +2,7 @@
 
 Breath to encourage asana and meditation.
 
-An early prototype of a five-minute daily wellness practice. A guide welcomes you, you breathe in Easy
+An early prototype of a short daily (about three minutes) wellness practice. A guide welcomes you, you breathe in Easy
 seat, shape a soft figure into the day's yoga pose by dragging the gold rings that pose offers, rest
 for three closing breaths, name one small thank-you and close with Namaste.
 
